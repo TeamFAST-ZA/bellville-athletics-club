@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, Pencil, Check, X } from 'lucide-react'
 
 export default function AdminContentManager() {
   const supabase = createClient()
@@ -21,6 +21,11 @@ export default function AdminContentManager() {
   const [evDate, setEvDate] = useState('')
   const [evVenue, setEvVenue] = useState('Bellville Athletics Stadium')
   const [evBody, setEvBody] = useState('WPA')
+
+  const [editingDiscId, setEditingDiscId] = useState<string | null>(null)
+  const [editDiscName, setEditDiscName] = useState('')
+  const [editDiscDays, setEditDiscDays] = useState('')
+  const [editDiscDesc, setEditDiscDesc] = useState('')
 
   useEffect(() => { loadAll() }, [])
 
@@ -43,6 +48,24 @@ export default function AdminContentManager() {
     e.preventDefault()
     await supabase.from('disciplines').insert({ name: discName, training_days: discDays, description: discDesc, active: true })
     setDiscName(''); setDiscDesc(''); setMsg('Discipline added!'); loadAll()
+  }
+
+  function startEditDiscipline(d: any) {
+    setEditingDiscId(d.id)
+    setEditDiscName(d.name)
+    setEditDiscDays(d.training_days || '')
+    setEditDiscDesc(d.description || '')
+  }
+
+  async function saveEditDiscipline(id: string) {
+    await supabase.from('disciplines').update({
+      name: editDiscName.trim(),
+      training_days: editDiscDays.trim(),
+      description: editDiscDesc.trim(),
+    }).eq('id', id)
+    setEditingDiscId(null)
+    setMsg('Discipline updated!')
+    loadAll()
   }
 
   async function addEvent(e: React.FormEvent) {
@@ -98,9 +121,28 @@ export default function AdminContentManager() {
           </form>
           <div className="md:col-span-2 space-y-2.5">
             {disciplines.map((d) => (
-              <div key={d.id} className="bg-white border rounded-xl p-4 flex justify-between items-center">
-                <div><p className="font-bold text-sm">{d.name} <span className="text-xs text-slate-500">({d.training_days})</span></p><p className="text-xs text-slate-600 mt-0.5">{d.description}</p></div>
-                <button onClick={() => removeItem('disciplines', d.id)} className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
+              <div key={d.id} className="bg-white border rounded-xl p-4">
+                {editingDiscId === d.id ? (
+                  <div className="space-y-2.5">
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      <input value={editDiscName} onChange={(e) => setEditDiscName(e.target.value)} className="px-3 py-1.5 border rounded-lg text-sm font-semibold" />
+                      <input value={editDiscDays} onChange={(e) => setEditDiscDays(e.target.value)} className="px-3 py-1.5 border rounded-lg text-sm" />
+                    </div>
+                    <textarea value={editDiscDesc} onChange={(e) => setEditDiscDesc(e.target.value)} rows={2} className="w-full px-3 py-1.5 border rounded-lg text-sm" />
+                    <div className="flex gap-2">
+                      <button onClick={() => saveEditDiscipline(d.id)} className="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Save</button>
+                      <button onClick={() => setEditingDiscId(null)} className="bg-slate-200 text-slate-800 px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"><X className="w-3.5 h-3.5" /> Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-between items-center gap-3">
+                    <div><p className="font-bold text-sm">{d.name} <span className="text-xs text-slate-500">({d.training_days})</span></p><p className="text-xs text-slate-600 mt-0.5">{d.description}</p></div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button onClick={() => startEditDiscipline(d)} title="Edit" className="text-slate-600 hover:text-slate-900 p-1.5"><Pencil className="w-4 h-4" /></button>
+                      <button onClick={() => removeItem('disciplines', d.id)} title="Delete" className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
