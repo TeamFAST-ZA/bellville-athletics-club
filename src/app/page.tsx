@@ -61,7 +61,9 @@ export default async function HomePage() {
             Bellville Athletics Club (Track and Field) is located at the Bellville Athletics Stadium, Carl Cronje Drive, Bellville, South Africa. Specializing in Track and Field Athletics, our coaches offer coaching across all disciplines between 16:00 and 19:00 on weekdays. We are affiliated with WPA, ASA, and World Athletics.
           </p>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
-            
+            <img src="/logos/wpa.jpg" alt="Western Province Athletics" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/asa.jpg" alt="Athletics South Africa" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/world-athletics.jpg" alt="World Athletics" className="h-16 sm:h-20 object-contain" />
           </div>
         </div>
       </section>
