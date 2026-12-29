@@ -19,16 +19,24 @@ export default function RegisterPage() {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    const { data, error: err } = await supabase.auth.signUp({ email, password })
+    const { data, error: err } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+      options: {
+        data: {
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          phone: phone.trim(),
+        },
+      },
+    })
     if (err) { setError(err.message); setLoading(false); return }
-    if (data.user) {
-      const { error: profErr } = await supabase.from('profiles').insert({
-        id: data.user.id, first_name: firstName.trim(), last_name: lastName.trim(),
-        email: email.trim().toLowerCase(), phone: phone.trim(), role: 'athlete',
-      })
-      if (profErr) { setError(profErr.message); setLoading(false); return }
+    if (data.session) {
       router.refresh()
       router.push('/portal')
+    } else {
+      setError('Account created! Please check your email or sign in below.')
+      setLoading(false)
     }
   }
 
@@ -37,7 +45,7 @@ export default function RegisterPage() {
       <div className="max-w-md w-full bg-white p-8 rounded-2xl border shadow-sm">
         <h1 className="text-2xl font-bold mb-2">Athlete Registration</h1>
         <p className="text-sm text-slate-600 mb-6">Step 1: Create your 2027 athlete or parent account.</p>
-        {error && <div className="bg-red-50 text-red-700 text-sm p-3 rounded-lg mb-4">{error}</div>}
+        {error && <div className="bg-amber-50 text-amber-800 border border-amber-200 text-sm p-3 rounded-lg mb-4">{error}</div>}
         <form onSubmit={handleRegister} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <input type="text" required placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full px-3.5 py-2.5 border rounded-xl text-sm" />
