@@ -2,11 +2,15 @@ import Link from "next/link"
 import { createClient } from "@/utils/supabase/server"
 import { getMixedAthleticsNews } from "@/lib/athleticsNews"
 import NewsCarousel from "@/components/NewsCarousel"
-import { MapPin, Clock, Award, ArrowRight, Calendar } from "lucide-react"
+import { MapPin, Clock, Award, ArrowRight } from "lucide-react"
+import { getCombinedFixtures } from "@/lib/athleticsFixtures"
+import EventsCalendar from "@/components/EventsCalendar"
 
 export default async function HomePage() {
   const supabase = await createClient()
   const news = await getMixedAthleticsNews()
+  const { data: dbEvents } = await supabase.from("events").select("*").gte("event_date", new Date().toISOString().split("T")[0]).order("event_date")
+  const fixtures = await getCombinedFixtures(dbEvents || [])
   const { data: events } = await supabase
     .from("events")
     .select("*")
@@ -36,28 +40,7 @@ export default async function HomePage() {
 
       <NewsCarousel articles={news} />
 
-      <section id="events" className="py-16 px-4 max-w-5xl mx-auto">
-        <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><Calendar className="w-6 h-6 text-amber-500" /> Upcoming WPA & Club Fixtures</h2>
-        {events && events.length > 0 ? (
-          <div className="grid md:grid-cols-2 gap-4">
-            {events.map((ev) => (
-              <div key={ev.id} className="bg-white p-5 rounded-2xl border shadow-sm flex items-start gap-4">
-                <div className="bg-amber-100 text-amber-900 px-3 py-2 rounded-xl text-center shrink-0">
-                  <span className="text-xs font-bold block">{ev.event_date}</span>
-                  <span className="text-[10px] font-bold uppercase">{ev.governing_body}</span>
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">{ev.title}</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">{ev.venue}</p>
-                  {ev.description && <p className="text-sm text-slate-600 mt-1.5">{ev.description}</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-500 bg-white border rounded-2xl p-8 text-center">Upcoming 2027 WPA & Bellville Athletics Club fixtures will appear here once added by club admin.</p>
-        )}
-      </section>
+      <EventsCalendar events={fixtures} />
 
       <section className="py-14 px-4 bg-white border-t">
         <div className="max-w-5xl mx-auto text-center space-y-4">
