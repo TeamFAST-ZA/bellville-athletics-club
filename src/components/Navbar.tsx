@@ -17,7 +17,7 @@ export default async function Navbar() {
     <nav className="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 font-bold text-base sm:text-lg tracking-tight">
-          <div className="bg-amber-500 text-slate-950 p-1.5 rounded-lg"><Trophy className="w-5 h-5" /></div>
+          <img src="/logos/cropped-logo-no-text-1-1-150x150.png" alt="Bellville Athletics Club" className="w-9 h-9 object-contain rounded-lg bg-white p-0.5" />
           <span>BELLVILLE <span className="text-amber-400">ATHLETICS</span></span>
         </Link>
 
