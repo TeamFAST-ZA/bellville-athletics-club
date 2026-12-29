@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import AdminContentManager from '@/components/AdminContentManager'
+import AdminBankSettings from '@/components/AdminBankSettings'
 import { CheckCircle, XCircle, Eye, Download, Award, ShieldCheck } from 'lucide-react'
 
 export default function AdminDashboard() {
@@ -129,6 +130,8 @@ export default function AdminDashboard() {
       )}
 
       {tab === 'fees' && (
+        <div className="space-y-6">
+          <AdminBankSettings />
         <div className="grid md:grid-cols-3 gap-6">
           {fees.map((f) => (
             <div key={f.id} className="bg-white border rounded-2xl p-6 space-y-4 shadow-sm">
@@ -139,6 +142,9 @@ export default function AdminDashboard() {
               <button onClick={() => updateFee(f.id, Number((document.getElementById(`club-${f.id}`) as HTMLInputElement).value), Number((document.getElementById(`wpa-${f.id}`) as HTMLInputElement).value))} className="w-full bg-slate-900 text-white font-semibold py-2 rounded-xl text-sm">Update 2027 Fee</button>
             </div>
           ))}
+        </div>
+      )}
+
         </div>
       )}
 

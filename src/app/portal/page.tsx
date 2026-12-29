@@ -13,6 +13,7 @@ export default function AthletePortal() {
   const [profile, setProfile] = useState<any>(null)
   const [membership, setMembership] = useState<any>(null)
   const [fees, setFees] = useState<any[]>([])
+  const [bank, setBank] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [idNumber, setIdNumber] = useState('')
@@ -43,7 +44,8 @@ export default function AthletePortal() {
     const { data: mem } = await supabase.from('memberships').select('*').eq('athlete_id', user.id).eq('season_year', 2027).maybeSingle()
     setMembership(mem)
     const { data: feeList } = await supabase.from('fee_structures').select('*').eq('season_year', 2027).eq('is_active', true)
-    setFees(feeList || []); setLoading(false)
+    const { data: bankInfo } = await supabase.from('club_settings').select('*').eq('id', 1).maybeSingle()
+    setBank(bankInfo); setFees(feeList || []); setLoading(false)
   }
 
   const computedCategory = !dob ? 'senior' : new Date(dob).getFullYear() >= 2008 ? 'junior' : (2027 - new Date(dob).getFullYear() >= 35 ? 'masters' : 'senior')
@@ -132,7 +134,10 @@ export default function AthletePortal() {
           <div className="grid md:grid-cols-2 gap-5">
             <div className="bg-slate-900 text-white p-5 rounded-xl text-sm space-y-1.5">
               <p className="font-bold text-amber-400 uppercase text-xs mb-2">Club EFT Banking Details</p>
-              <p>Account: Bellville Athletics Club (ABSA)</p>
+              <p>Account Name: <strong>{bank?.account_name || "Bellville Athletics Club"}</strong></p>
+              <p>Bank: <strong>{bank?.bank_name || "ABSA Bank"}</strong> ({bank?.account_type || "Current"})</p>
+              <p>Account No: <strong className="font-mono">{bank?.account_number || "TBC"}</strong></p>
+              <p>Branch Code: <strong className="font-mono">{bank?.branch_code || "632005"}</strong></p>
               <p>Amount Due: <strong>R {Number(membership.amount_due_zar).toFixed(2)}</strong></p>
               <p className="pt-2 text-xs text-slate-400">Mandatory EFT Reference:</p>
               <span className="inline-block bg-amber-500 text-slate-950 font-mono font-bold px-2.5 py-1 rounded">{membership.eft_reference}</span>
