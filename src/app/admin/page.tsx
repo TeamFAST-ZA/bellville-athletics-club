@@ -142,6 +142,7 @@ export default function AdminDashboard() {
               <button onClick={() => updateFee(f.id, Number((document.getElementById(`club-${f.id}`) as HTMLInputElement).value), Number((document.getElementById(`wpa-${f.id}`) as HTMLInputElement).value))} className="w-full bg-slate-900 text-white font-semibold py-2 rounded-xl text-sm">Update 2027 Fee</button>
             </div>
           ))}
+          </div>
         </div>
       )}
 
