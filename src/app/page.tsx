@@ -1,14 +1,14 @@
-import Link from 'next/link'
-import { createClient } from '@/utils/supabase/server'
-import { MapPin, Clock, Award, ArrowRight, Calendar } from 'lucide-react'
+import Link from "next/link"
+import { createClient } from "@/utils/supabase/server"
+import { MapPin, Clock, Award, ArrowRight, Calendar } from "lucide-react"
 
 export default async function HomePage() {
   const supabase = await createClient()
   const { data: events } = await supabase
-    .from('events')
-    .select('*')
-    .gte('event_date', new Date().toISOString().split('T')[0])
-    .order('event_date')
+    .from("events")
+    .select("*")
+    .gte("event_date", new Date().toISOString().split("T")[0])
+    .order("event_date")
     .limit(6)
 
   return (
@@ -31,8 +31,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      
-      
       <section id="events" className="py-16 px-4 max-w-5xl mx-auto">
         <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><Calendar className="w-6 h-6 text-amber-500" /> Upcoming WPA & Club Fixtures</h2>
         {events && events.length > 0 ? (
@@ -54,6 +52,18 @@ export default async function HomePage() {
         ) : (
           <p className="text-sm text-slate-500 bg-white border rounded-2xl p-8 text-center">Upcoming 2027 WPA & Bellville Athletics Club fixtures will appear here once added by club admin.</p>
         )}
+      </section>
+
+      <section className="py-14 px-4 bg-white border-t">
+        <div className="max-w-5xl mx-auto text-center space-y-4">
+          <h2 className="text-2xl font-bold text-slate-900">About Bellville Athletics Club</h2>
+          <p className="text-sm sm:text-base text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            Bellville Athletics Club (Track and Field) is located at the Bellville Athletics Stadium, Carl Cronje Drive, Bellville, South Africa. Specializing in Track and Field Athletics, our coaches offer coaching across all disciplines between 16:00 and 19:00 on weekdays. We are affiliated with WPA, ASA, and World Athletics.
+          </p>
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
+            <img src="/logos/165680734_387342022540475_99389701213125213_n-1-150x150.jpg" alt="Athletics South Africa" className="h-16 sm:h-20 object-contain" />
+          </div>
+        </div>
       </section>
     </div>
   )
