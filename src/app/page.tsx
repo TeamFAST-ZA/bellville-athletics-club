@@ -1,9 +1,12 @@
 import Link from "next/link"
 import { createClient } from "@/utils/supabase/server"
+import { getMixedAthleticsNews } from "@/lib/athleticsNews"
+import NewsCarousel from "@/components/NewsCarousel"
 import { MapPin, Clock, Award, ArrowRight, Calendar } from "lucide-react"
 
 export default async function HomePage() {
   const supabase = await createClient()
+  const news = await getMixedAthleticsNews()
   const { data: events } = await supabase
     .from("events")
     .select("*")
@@ -30,6 +33,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <NewsCarousel articles={news} />
 
       <section id="events" className="py-16 px-4 max-w-5xl mx-auto">
         <h2 className="text-2xl font-bold mb-6 flex items-center gap-2"><Calendar className="w-6 h-6 text-amber-500" /> Upcoming WPA & Club Fixtures</h2>
