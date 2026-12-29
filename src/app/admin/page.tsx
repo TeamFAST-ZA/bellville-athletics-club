@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { CheckCircle, XCircle, Eye, Download, Award, DollarSign, ShieldCheck } from 'lucide-react'
+import { CheckCircle, XCircle, Eye, Download, Award, ShieldCheck } from 'lucide-react'
 
 export default function AdminDashboard() {
   const router = useRouter()
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
         </div>
         <div className="flex gap-2">
           <button onClick={() => setTab('applications')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'applications' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>Applications ({memberships.length})</button>
-          <button onClick={() => setTab('fees')} className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 ${tab === 'fees' ? 'bg-slate-900 text-white' : 'bg-white border'}`}><DollarSign className="w-4 h-4" /> 2027 Fees</button>
+          <button onClick={() => setTab('fees')} className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 ${tab === 'fees' ? 'bg-slate-900 text-white' : 'bg-white border'}`}><span className="font-extrabold">R</span> 2027 Fees</button>
           <button onClick={exportWpaCsv} className="bg-amber-500 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5"><Download className="w-4 h-4" /> Export WPA CSV</button>
         </div>
       </div>
