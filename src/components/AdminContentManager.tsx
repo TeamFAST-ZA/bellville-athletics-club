@@ -14,18 +14,28 @@ export default function AdminContentManager() {
   const [coachName, setCoachName] = useState('')
   const [coachSpec, setCoachSpec] = useState('')
   const [coachBio, setCoachBio] = useState('')
+  const [coachPhone, setCoachPhone] = useState('')
+  const [coachEmail, setCoachEmail] = useState('')
+
+  const [editingCoachId, setEditingCoachId] = useState<string | null>(null)
+  const [editCoachName, setEditCoachName] = useState('')
+  const [editCoachSpec, setEditCoachSpec] = useState('')
+  const [editCoachBio, setEditCoachBio] = useState('')
+  const [editCoachPhone, setEditCoachPhone] = useState('')
+  const [editCoachEmail, setEditCoachEmail] = useState('')
+
   const [discName, setDiscName] = useState('')
   const [discDays, setDiscDays] = useState('Mon - Thu, 16:00 - 19:00')
   const [discDesc, setDiscDesc] = useState('')
-  const [evTitle, setEvTitle] = useState('')
-  const [evDate, setEvDate] = useState('')
-  const [evVenue, setEvVenue] = useState('Bellville Athletics Stadium')
-  const [evBody, setEvBody] = useState('WPA')
-
   const [editingDiscId, setEditingDiscId] = useState<string | null>(null)
   const [editDiscName, setEditDiscName] = useState('')
   const [editDiscDays, setEditDiscDays] = useState('')
   const [editDiscDesc, setEditDiscDesc] = useState('')
+
+  const [evTitle, setEvTitle] = useState('')
+  const [evDate, setEvDate] = useState('')
+  const [evVenue, setEvVenue] = useState('Bellville Athletics Stadium')
+  const [evBody, setEvBody] = useState('WPA')
 
   useEffect(() => { loadAll() }, [])
 
@@ -40,8 +50,25 @@ export default function AdminContentManager() {
 
   async function addCoach(e: React.FormEvent) {
     e.preventDefault()
-    await supabase.from('coaches').insert({ full_name: coachName, specialty: coachSpec, bio: coachBio, active: true })
-    setCoachName(''); setCoachSpec(''); setCoachBio(''); setMsg('Coach added!'); loadAll()
+    await supabase.from('coaches').insert({
+      full_name: coachName.trim(), specialty: coachSpec.trim(), bio: coachBio.trim(),
+      phone: coachPhone.trim() || null, email: coachEmail.trim() || null, active: true,
+    })
+    setCoachName(''); setCoachSpec(''); setCoachBio(''); setCoachPhone(''); setCoachEmail('')
+    setMsg('Coach added!'); loadAll()
+  }
+
+  function startEditCoach(c: any) {
+    setEditingCoachId(c.id); setEditCoachName(c.full_name); setEditCoachSpec(c.specialty)
+    setEditCoachBio(c.bio || ''); setEditCoachPhone(c.phone || ''); setEditCoachEmail(c.email || '')
+  }
+
+  async function saveEditCoach(id: string) {
+    await supabase.from('coaches').update({
+      full_name: editCoachName.trim(), specialty: editCoachSpec.trim(), bio: editCoachBio.trim(),
+      phone: editCoachPhone.trim() || null, email: editCoachEmail.trim() || null,
+    }).eq('id', id)
+    setEditingCoachId(null); setMsg('Coach updated!'); loadAll()
   }
 
   async function addDiscipline(e: React.FormEvent) {
@@ -51,21 +78,12 @@ export default function AdminContentManager() {
   }
 
   function startEditDiscipline(d: any) {
-    setEditingDiscId(d.id)
-    setEditDiscName(d.name)
-    setEditDiscDays(d.training_days || '')
-    setEditDiscDesc(d.description || '')
+    setEditingDiscId(d.id); setEditDiscName(d.name); setEditDiscDays(d.training_days || ''); setEditDiscDesc(d.description || '')
   }
 
   async function saveEditDiscipline(id: string) {
-    await supabase.from('disciplines').update({
-      name: editDiscName.trim(),
-      training_days: editDiscDays.trim(),
-      description: editDiscDesc.trim(),
-    }).eq('id', id)
-    setEditingDiscId(null)
-    setMsg('Discipline updated!')
-    loadAll()
+    await supabase.from('disciplines').update({ name: editDiscName.trim(), training_days: editDiscDays.trim(), description: editDiscDesc.trim() }).eq('id', id)
+    setEditingDiscId(null); setMsg('Discipline updated!'); loadAll()
   }
 
   async function addEvent(e: React.FormEvent) {
@@ -95,15 +113,42 @@ export default function AdminContentManager() {
           <form onSubmit={addCoach} className="bg-white border rounded-2xl p-5 space-y-3 h-fit">
             <h3 className="font-bold text-sm">Add Coach</h3>
             <input required placeholder="Full Name" value={coachName} onChange={(e) => setCoachName(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
-            <input required placeholder="Specialty (e.g. Sprints & Hurdles)" value={coachSpec} onChange={(e) => setCoachSpec(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
-            <textarea placeholder="Short Bio (Optional)" value={coachBio} onChange={(e) => setCoachBio(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" rows={2} />
+            <input required placeholder="Specialty / Events" value={coachSpec} onChange={(e) => setCoachSpec(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input type="tel" placeholder="Mobile Number (Optional)" value={coachPhone} onChange={(e) => setCoachPhone(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input type="email" placeholder="Email Address (Optional)" value={coachEmail} onChange={(e) => setCoachEmail(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <textarea placeholder="Qualifications / Bio" value={coachBio} onChange={(e) => setCoachBio(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" rows={2} />
             <button type="submit" className="w-full bg-slate-900 text-white py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-1"><Plus className="w-4 h-4" /> Save Coach</button>
           </form>
           <div className="md:col-span-2 space-y-2.5">
             {coaches.map((c) => (
-              <div key={c.id} className="bg-white border rounded-xl p-4 flex justify-between items-center">
-                <div><p className="font-bold text-sm">{c.full_name} <span className="text-xs text-amber-700 bg-amber-100 px-2 py-0.5 rounded ml-1">{c.specialty}</span></p><p className="text-xs text-slate-500 mt-0.5">{c.bio}</p></div>
-                <button onClick={() => removeItem('coaches', c.id)} className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
+              <div key={c.id} className="bg-white border rounded-xl p-4">
+                {editingCoachId === c.id ? (
+                  <div className="space-y-2.5">
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      <input value={editCoachName} onChange={(e) => setEditCoachName(e.target.value)} placeholder="Full Name" className="px-3 py-1.5 border rounded-lg text-sm font-semibold" />
+                      <input value={editCoachSpec} onChange={(e) => setEditCoachSpec(e.target.value)} placeholder="Specialty" className="px-3 py-1.5 border rounded-lg text-sm" />
+                      <input type="tel" value={editCoachPhone} onChange={(e) => setEditCoachPhone(e.target.value)} placeholder="Mobile Number" className="px-3 py-1.5 border rounded-lg text-sm" />
+                      <input type="email" value={editCoachEmail} onChange={(e) => setEditCoachEmail(e.target.value)} placeholder="Email Address" className="px-3 py-1.5 border rounded-lg text-sm" />
+                    </div>
+                    <textarea value={editCoachBio} onChange={(e) => setEditCoachBio(e.target.value)} rows={2} placeholder="Qualifications / Bio" className="w-full px-3 py-1.5 border rounded-lg text-sm" />
+                    <div className="flex gap-2">
+                      <button onClick={() => saveEditCoach(c.id)} className="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"><Check className="w-3.5 h-3.5" /> Save</button>
+                      <button onClick={() => setEditingCoachId(null)} className="bg-slate-200 text-slate-800 px-3 py-1 rounded-lg text-xs font-semibold flex items-center gap-1"><X className="w-3.5 h-3.5" /> Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-between items-start gap-3">
+                    <div>
+                      <p className="font-bold text-sm">{c.full_name} <span className="text-xs text-amber-700 bg-amber-100 px-2 py-0.5 rounded ml-1">{c.specialty}</span></p>
+                      <p className="text-xs text-slate-600 mt-0.5">{c.bio}</p>
+                      {(c.phone || c.email) && <p className="text-xs text-slate-500 mt-1">{[c.phone, c.email].filter(Boolean).join(' • ')}</p>}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button onClick={() => startEditCoach(c)} title="Edit" className="text-slate-600 hover:text-slate-900 p-1.5"><Pencil className="w-4 h-4" /></button>
+                      <button onClick={() => removeItem('coaches', c.id)} title="Delete" className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
