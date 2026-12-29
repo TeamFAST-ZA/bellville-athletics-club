@@ -62,7 +62,7 @@ export default async function HomePage() {
           </p>
           <div className="pt-6 grid grid-cols-3 gap-6 max-w-xl mx-auto items-center justify-items-center">
             <div className="w-32 sm:w-40 h-20 flex items-center justify-center p-2">
-              <img src="/logos/wpa.jpg" alt="Western Province Athletics" className="max-h-full max-w-full object-contain" />
+              <img src="/logos/wpa.jpg" alt="Western Province Athletics" className="h-24 w-auto object-contain scale-125" />
             </div>
             <div className="w-32 sm:w-40 h-20 flex items-center justify-center p-2">
               <img src="/logos/asa.jpg" alt="Athletics South Africa" className="max-h-full max-w-full object-contain" />
