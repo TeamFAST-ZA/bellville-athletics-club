@@ -145,9 +145,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-        </div>
-      )}
-
       {tab === 'content' && <AdminContentManager />}
     </div>
   )
