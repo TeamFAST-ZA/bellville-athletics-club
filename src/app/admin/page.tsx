@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import AdminContentManager from '@/components/AdminContentManager'
 import { CheckCircle, XCircle, Eye, Download, Award, ShieldCheck } from 'lucide-react'
 
 export default function AdminDashboard() {
   const router = useRouter()
   const supabase = createClient()
-  const [tab, setTab] = useState<'applications' | 'fees'>('applications')
+  const [tab, setTab] = useState<'applications' | 'fees' | 'content'>('applications')
   const [memberships, setMemberships] = useState<any[]>([])
   const [fees, setFees] = useState<any[]>([])
   const [licenceInputs, setLicenceInputs] = useState<Record<string, string>>({})
@@ -20,26 +21,13 @@ export default function AdminDashboard() {
     setLoading(true)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { router.push('/login'); return }
-
-    const { data: mems } = await supabase
-      .from('memberships')
-      .select('*, profiles:athlete_id(*)')
-      .eq('season_year', 2027)
-      .order('created_at', { ascending: false })
-
+    const { data: mems } = await supabase.from('memberships').select('*, profiles:athlete_id(*)').eq('season_year', 2027).order('created_at', { ascending: false })
     setMemberships(mems || [])
     const initialInputs: Record<string, string> = {}
     mems?.forEach((m) => { if (m.asa_licence_number) initialInputs[m.id] = m.asa_licence_number })
     setLicenceInputs(initialInputs)
-
-    const { data: feeRows } = await supabase
-      .from('fee_structures')
-      .select('*')
-      .eq('season_year', 2027)
-      .order('wpa_licence_fee_zar')
-
-    setFees(feeRows || [])
-    setLoading(false)
+    const { data: feeRows } = await supabase.from('fee_structures').select('*').eq('season_year', 2027).order('wpa_licence_fee_zar')
+    setFees(feeRows || []); setLoading(false)
   }
 
   async function openPrivateDoc(bucket: 'eft-pops' | 'athlete-ids', path: string) {
@@ -50,67 +38,35 @@ export default function AdminDashboard() {
 
   async function verifyPayment(id: string, status: 'verified' | 'rejected') {
     const { data: { user } } = await supabase.auth.getUser()
-    await supabase.from('memberships').update({
-      payment_status: status,
-      payment_verified_by: user?.id,
-      payment_verified_at: new Date().toISOString(),
-    }).eq('id', id)
-    setMsg(`Payment marked as ${status}.`)
-    await loadAdminData()
+    await supabase.from('memberships').update({ payment_status: status, payment_verified_by: user?.id, payment_verified_at: new Date().toISOString() }).eq('id', id)
+    setMsg(`Payment marked as ${status}.`); await loadAdminData()
   }
 
   async function toggleIdVerified(id: string, current: boolean) {
     await supabase.from('memberships').update({ id_verified: !current }).eq('id', id)
-    setMsg('Junior ID verification updated.')
-    await loadAdminData()
+    setMsg('Junior ID verification updated.'); await loadAdminData()
   }
 
   async function allocateLicence(id: string) {
     const num = (licenceInputs[id] || '').trim()
     if (!num) { alert('Enter an ASA/WPA licence number first.'); return }
-    const { error } = await supabase.from('memberships').update({
-      asa_licence_number: num,
-      licence_status: 'allocated',
-      licence_allocated_at: new Date().toISOString(),
-    }).eq('id', id)
+    const { error } = await supabase.from('memberships').update({ asa_licence_number: num, licence_status: 'allocated', licence_allocated_at: new Date().toISOString() }).eq('id', id)
     if (error) { alert(error.message); return }
-    setMsg(`ASA Licence #${num} allocated!`)
-    await loadAdminData()
+    setMsg(`ASA Licence #${num} allocated!`); await loadAdminData()
   }
 
   async function updateFee(feeId: string, clubFee: number, wpaFee: number) {
-    const { error } = await supabase
-      .from('fee_structures')
-      .update({ club_fee_zar: clubFee, wpa_licence_fee_zar: wpaFee })
-      .eq('id', feeId)
+    const { error } = await supabase.from('fee_structures').update({ club_fee_zar: clubFee, wpa_licence_fee_zar: wpaFee }).eq('id', feeId)
     if (error) { alert(error.message); return }
-    setMsg('2027 Fee structure updated!')
-    await loadAdminData()
+    setMsg('2027 Fee structure updated!'); await loadAdminData()
   }
 
   function exportWpaCsv() {
     const verified = memberships.filter((m) => m.payment_status === 'verified')
     const headers = ['Season', 'Category', 'ASA_Licence_No', 'First_Name', 'Surname', 'ID_Number', 'DOB', 'Gender', 'Email', 'Phone', 'EFT_Reference']
-    const rows = verified.map((m) => [
-      m.season_year,
-      m.category.toUpperCase(),
-      m.asa_licence_number || 'PENDING',
-      m.profiles?.first_name || '',
-      m.profiles?.last_name || '',
-      `"${m.profiles?.id_number || ''}"`,
-      m.profiles?.date_of_birth || '',
-      m.profiles?.gender || '',
-      m.profiles?.email || '',
-      `"${m.profiles?.phone || ''}"`,
-      m.eft_reference,
-    ])
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n')
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `Bellville-AC-WPA-2027-Licences-${new Date().toISOString().split('T')[0]}.csv`
-    link.click()
+    const rows = verified.map((m) => [m.season_year, m.category.toUpperCase(), m.asa_licence_number || 'PENDING', m.profiles?.first_name || '', m.profiles?.last_name || '', `"${m.profiles?.id_number || ''}"`, m.profiles?.date_of_birth || '', m.profiles?.gender || '', m.profiles?.email || '', `"${m.profiles?.phone || ''}"`, m.eft_reference])
+    const blob = new Blob([[headers.join(','), ...rows.map((r) => r.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `Bellville-AC-WPA-2027-${new Date().toISOString().split('T')[0]}.csv`; link.click()
   }
 
   if (loading) return <div className="p-12 text-center text-slate-600">Loading Admin Dashboard...</div>
@@ -120,37 +76,30 @@ export default function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck className="w-6 h-6 text-amber-500" /> Club Admin & WPA Licensing</h1>
-          <p className="text-sm text-slate-600">Verify EFT POPs, check Junior IDs, allocate 2027 ASA licences, and manage fees.</p>
+          <p className="text-sm text-slate-600">Manage 2027 applications, ZAR fees, coaches, disciplines, and upcoming fixtures.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setTab('applications')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'applications' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>Applications ({memberships.length})</button>
-          <button onClick={() => setTab('fees')} className={`px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-1.5 ${tab === 'fees' ? 'bg-slate-900 text-white' : 'bg-white border'}`}><span className="font-extrabold">R</span> 2027 Fees</button>
+          <button onClick={() => setTab('fees')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'fees' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>R 2027 Fees</button>
+          <button onClick={() => setTab('content')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'content' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>Coaches, Disciplines & Events</button>
           <button onClick={exportWpaCsv} className="bg-amber-500 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5"><Download className="w-4 h-4" /> Export WPA CSV</button>
         </div>
       </div>
 
       {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3.5 rounded-xl mb-5 text-sm">{msg}</div>}
 
-      {tab === 'applications' ? (
+      {tab === 'applications' && (
         <div className="bg-white border rounded-2xl overflow-x-auto shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-900 text-white text-xs uppercase">
-              <tr>
-                <th className="p-4">Athlete & Category</th>
-                <th className="p-4">EFT Ref & POP</th>
-                <th className="p-4">ID Check</th>
-                <th className="p-4">2027 ASA Licence</th>
-              </tr>
+              <tr><th className="p-4">Athlete & Category</th><th className="p-4">EFT Ref & POP</th><th className="p-4">ID Check</th><th className="p-4">2027 ASA Licence</th></tr>
             </thead>
             <tbody className="divide-y">
               {memberships.map((m) => (
                 <tr key={m.id} className="hover:bg-slate-50">
-                  <td className="p-4">
-                    <p className="font-bold">{m.profiles?.first_name} {m.profiles?.last_name}</p>
-                    <p className="text-xs text-slate-500">ID: {m.profiles?.id_number} • <span className="uppercase font-semibold text-amber-700">{m.category}</span></p>
-                  </td>
+                  <td className="p-4"><p className="font-bold">{m.profiles?.first_name} {m.profiles?.last_name}</p><p className="text-xs text-slate-500">ID: {m.profiles?.id_number} • <span className="uppercase font-semibold text-amber-700">{m.category}</span></p></td>
                   <td className="p-4 space-y-1.5">
-                    <p className="font-mono text-xs font-bold">{m.eft_reference} (R{Number(m.amount_due_zar).toFixed(2)})</p>
+                    <p className="font-mono text-xs font-bold">{m.eft_reference} (R {Number(m.amount_due_zar).toFixed(2)})</p>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="text-xs px-2 py-0.5 rounded bg-slate-100 capitalize">{m.payment_status.replace('_', ' ')}</span>
                       {m.pop_document_path && <button onClick={() => openPrivateDoc('eft-pops', m.pop_document_path)} className="text-xs text-blue-600 underline flex items-center gap-1"><Eye className="w-3 h-3" /> View POP</button>}
@@ -158,13 +107,13 @@ export default function AdminDashboard() {
                       <button onClick={() => verifyPayment(m.id, 'rejected')} className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded"><XCircle className="w-3 h-3 inline" /> Reject</button>
                     </div>
                   </td>
-                  <td className="p-4 space-y-1">
+                  <td className="p-4">
                     {m.id_document_path ? (
                       <div className="flex items-center gap-2">
                         <button onClick={() => openPrivateDoc('athlete-ids', m.id_document_path)} className="text-xs text-blue-600 underline flex items-center gap-1"><Eye className="w-3 h-3" /> View ID</button>
                         <button onClick={() => toggleIdVerified(m.id, m.id_verified)} className={`text-xs px-2 py-0.5 rounded font-semibold ${m.id_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>{m.id_verified ? 'Verified' : 'Mark Verified'}</button>
                       </div>
-                    ) : <span className="text-xs text-slate-400">N/A (Senior/Masters)</span>}
+                    ) : <span className="text-xs text-slate-400">N/A</span>}
                   </td>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
@@ -177,25 +126,23 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         </div>
-      ) : (
+      )}
+
+      {tab === 'fees' && (
         <div className="grid md:grid-cols-3 gap-6">
           {fees.map((f) => (
             <div key={f.id} className="bg-white border rounded-2xl p-6 space-y-4 shadow-sm">
               <span className="uppercase text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">{f.category}</span>
               <h3 className="font-bold">{f.label}</h3>
-              <div>
-                <label className="block text-xs font-medium mb-1">Club Membership Fee (ZAR)</label>
-                <input type="number" defaultValue={f.club_fee_zar} id={`club-${f.id}`} className="w-full px-3 py-2 border rounded-xl text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1">2027 WPA Licence Fee (ZAR)</label>
-                <input type="number" defaultValue={f.wpa_licence_fee_zar} id={`wpa-${f.id}`} className="w-full px-3 py-2 border rounded-xl text-sm" />
-              </div>
+              <div><label className="block text-xs font-medium mb-1">Club Membership Fee (R / ZAR)</label><input type="number" defaultValue={f.club_fee_zar} id={`club-${f.id}`} className="w-full px-3 py-2 border rounded-xl text-sm" /></div>
+              <div><label className="block text-xs font-medium mb-1">2027 WPA Licence Fee (R / ZAR)</label><input type="number" defaultValue={f.wpa_licence_fee_zar} id={`wpa-${f.id}`} className="w-full px-3 py-2 border rounded-xl text-sm" /></div>
               <button onClick={() => updateFee(f.id, Number((document.getElementById(`club-${f.id}`) as HTMLInputElement).value), Number((document.getElementById(`wpa-${f.id}`) as HTMLInputElement).value))} className="w-full bg-slate-900 text-white font-semibold py-2 rounded-xl text-sm">Update 2027 Fee</button>
             </div>
           ))}
         </div>
       )}
+
+      {tab === 'content' && <AdminContentManager />}
     </div>
   )
 }
