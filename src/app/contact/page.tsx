@@ -1,6 +1,15 @@
 import { Mail, MapPin, Clock, Send } from 'lucide-react'
 
+export const dynamic = 'force-dynamic'
+
 export default function ContactPage() {
+  const emailTo = ['bellvilleathleticsclub', 'gmail.com'].join('@')
+  const subject = encodeURIComponent('Bellville Athletics Club Enquiry')
+  const body = encodeURIComponent(
+    'Name & Surname: \r\nContact Number: \r\n\r\nMessage:\r\n'
+  )
+  const mailtoHref = `mailto:${emailTo}?subject=${subject}&body=${body}`
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-14">
       <h1 className="text-3xl font-bold mb-2">Contact Bellville Athletics Club</h1>
@@ -16,17 +25,17 @@ export default function ContactPage() {
             </div>
             <h2 className="text-xl font-bold">Email the Club</h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Click the button below to open your email app and send a message directly to our club inbox at{' '}
-              <span className="text-amber-400 font-semibold">bellvilleathleticsclub@gmail.com</span>.
+              Click the button below to open your email app pre-filled with your contact template for{' '}
+              <span className="text-amber-400 font-semibold">{emailTo}</span>.
             </p>
           </div>
 
           <a
-            href="mailto:bellvilleathleticsclub@https://gmail.com"
+            href={mailtoHref}
             className="inline-flex items-center justify-center gap-2 bg-amber-500 text-slate-950 font-bold px-5 py-3.5 rounded-xl hover:bg-amber-400 transition text-sm"
           >
             <Send className="w-4 h-4" />
-            Send Email to bellvilleathleticsclub@gmail.com
+            Send Email to {emailTo}
           </a>
         </div>
 
@@ -50,8 +59,8 @@ export default function ContactPage() {
             <Mail className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-slate-900">Direct Email</p>
-              <a href="mailto:bellvilleathleticsclub@gmail.com" className="text-amber-700 font-medium hover:underline">
-                bellvilleathleticsclub@gmail.com
+              <a href={mailtoHref} className="text-amber-700 font-medium hover:underline">
+                {emailTo}
               </a>
             </div>
           </div>
