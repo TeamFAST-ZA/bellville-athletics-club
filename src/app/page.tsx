@@ -2,6 +2,7 @@ import Link from "next/link"
 import { createClient } from "@/utils/supabase/server"
 import { getMixedAthleticsNews } from "@/lib/athleticsNews"
 import NewsCarousel from "@/components/NewsCarousel"
+import ClubSlideshow from "@/components/ClubSlideshow"
 import { MapPin, Clock, Award, ArrowRight } from "lucide-react"
 import { getCombinedFixtures } from "@/lib/athleticsFixtures"
 import EventsCalendar from "@/components/EventsCalendar"
@@ -37,6 +38,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <ClubSlideshow images={["/gallery/slide-1.png","/gallery/slide-2.jpg","/gallery/slide-3.jpg","/gallery/slide-4.jpg","/gallery/slide-5.jpg","/gallery/slide-6.jpg","/gallery/slide-7.jpg","/gallery/slide-8.jpg","/gallery/slide-9.jpg","/gallery/slide-10.jpg","/gallery/slide-11.jpg","/gallery/slide-12.jpg","/gallery/slide-13.jpg","/gallery/slide-14.jpg","/gallery/slide-15.jpg"]} />
 
       <NewsCarousel articles={news} />
 
