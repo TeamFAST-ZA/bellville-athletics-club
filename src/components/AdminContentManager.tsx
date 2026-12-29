@@ -34,7 +34,7 @@ export default function AdminContentManager() {
 
   const [evTitle, setEvTitle] = useState('')
   const [evDate, setEvDate] = useState('')
-  const [evVenue, setEvVenue] = useState('Bellville Athletics Stadium')
+  const [evVenue, setEvVenue] = useState('Green Point Athletics Stadium, Cape Town')
   const [evBody, setEvBody] = useState('WPA')
 
   useEffect(() => { loadAll() }, [])

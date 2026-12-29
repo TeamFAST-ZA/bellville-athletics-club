@@ -20,7 +20,7 @@ async function fetchWpEvents(baseUrl: string, body: 'WPA' | 'ASA'): Promise<Fixt
       id: `${body}-${ev.id}`,
       title: strip(ev.title || `${body} Track & Field Meeting`),
       event_date: (ev.start_date || '').split(' ')[0] || '2027-01-01',
-      venue: strip(ev.venue?.venue || (body === 'WPA' ? 'Cape Town / Green Point / Bellville' : 'South Africa')),
+      venue: strip(ev.venue?.venue || (body === 'WPA' ? 'Green Point Athletics Stadium, Cape Town' : 'South Africa')),
       governing_body: body,
       url: ev.url || baseUrl,
       description: strip(ev.description || '').slice(0, 110),
@@ -65,14 +65,14 @@ export async function getCombinedFixtures(dbEvents: any[]): Promise<FixtureEvent
     id: e.id,
     title: e.title,
     event_date: e.event_date,
-    venue: e.venue || 'Bellville Athletics Stadium',
+    venue: e.venue || 'Green Point Athletics Stadium, Cape Town',
     governing_body: (e.governing_body as any) || 'Club',
     description: e.description || undefined,
   }))
 
   const fallbacks: FixtureEvent[] = [
     ...(wpa.length === 0 ? [
-      { id: 'wpa-1', title: 'WPA Track & Field League Series', event_date: '2027-01-23', venue: 'Bellville & Green Point Athletics Stadiums', governing_body: 'WPA' as const, url: 'https://wpa.org.za' },
+      { id: 'wpa-1', title: 'WPA Track & Field League Series', event_date: '2027-01-23', venue: 'Green Point Athletics Stadium, Cape Town', governing_body: 'WPA' as const, url: 'https://wpa.org.za' },
       { id: 'wpa-2', title: 'WPA Junior & Senior Track & Field Championships', event_date: '2027-03-06', venue: 'Green Point Athletics Stadium, Cape Town', governing_body: 'WPA' as const, url: 'https://wpa.org.za' },
     ] : []),
     ...(asa.length === 0 ? [
