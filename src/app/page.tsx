@@ -72,7 +72,6 @@ export default async function HomePage() {
             </a>
           </div>
         </div>
-        </div>
       </section>
     </div>
   )
