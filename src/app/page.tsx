@@ -61,7 +61,35 @@ export default async function HomePage() {
             Bellville Athletics Club (Track and Field) is located at the Bellville Athletics Stadium, Carl Cronje Drive, Bellville, South Africa. Specializing in Track and Field Athletics, our coaches offer coaching across all disciplines between 16:00 and 19:00 on weekdays. We are affiliated with WPA, ASA, and World Athletics.
           </p>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-8 sm:gap-12">
-            <img src="/logos/165680734_387342022540475_99389701213125213_n-1-150x150.jpg" alt="Athletics South Africa" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/165680734_387342022540475_99389701213125213_n-1-150x150.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/165680734_387342022540475_99389701213125213_n-1.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/75418845_2496792003702955_7016028729570754560_n-150x150.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/75418845_2496792003702955_7016028729570754560_n-300x300.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/75418845_2496792003702955_7016028729570754560_n.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0022-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0022-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0063-300x175.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0063-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0064-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0064-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0109-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0109-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0277-200x300.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0277-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0280-2-2-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/DSC_0280-2-2.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_0017-300x225.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_0017-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3186-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3186-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3227-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3227-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3230-300x200.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_3230-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_6436-225x300.png" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_6436.png" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_8086-225x300.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
+            <img src="/logos/IMG_8086-scaled.jpg" alt="Athletics Affiliation" className="h-16 sm:h-20 object-contain" />
           </div>
         </div>
       </section>
