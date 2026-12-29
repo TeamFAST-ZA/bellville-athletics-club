@@ -1,10 +1,26 @@
 'use client'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink, Newspaper } from 'lucide-react'
 import type { NewsArticle } from '@/lib/athleticsNews'
 
 export default function NewsCarousel({ articles }: { articles: NewsArticle[] }) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused || articles.length <= 1) return
+    const timer = setInterval(() => {
+      const el = scrollRef.current
+      if (!el) return
+      const nearEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 10
+      if (nearEnd) {
+        el.scrollTo({ left: 0, behavior: "smooth" })
+      } else {
+        el.scrollBy({ left: 340, behavior: "smooth" })
+      }
+    }, 3000)
+    return () => clearInterval(timer)
+  }, [paused, articles.length])
 
   const scroll = (dir: 'left' | 'right') => {
     if (!scrollRef.current) return
@@ -43,7 +59,7 @@ export default function NewsCarousel({ articles }: { articles: NewsArticle[] }) 
           </div>
         </div>
 
-        <div ref={scrollRef} className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth">
+        <div ref={scrollRef} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)} className="flex gap-5 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth">
           {articles.map((item) => {
             const isFallback = !item.imageUrl || item.imageUrl.startsWith('/logos/')
             return (
