@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const [tab, setTab] = useState<'applications' | 'fees' | 'content'>('applications')
   const [memberships, setMemberships] = useState<any[]>([])
   const [fees, setFees] = useState<any[]>([])
+  const [coachesList, setCoachesList] = useState<any[]>([])
   const [licenceInputs, setLicenceInputs] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [msg, setMsg] = useState<string | null>(null)
@@ -27,7 +28,11 @@ export default function AdminDashboard() {
     const initialInputs: Record<string, string> = {}
     mems?.forEach((m) => { if (m.asa_licence_number) initialInputs[m.id] = m.asa_licence_number })
     setLicenceInputs(initialInputs)
-    const { data: feeRows } = await supabase.from('fee_structures').select('*').eq('season_year', 2027).order('wpa_licence_fee_zar')
+    const [{ data: feeRows }, { data: cRows }] = await Promise.all([
+      supabase.from("fee_structures").select("*").eq("season_year", 2027).order("wpa_licence_fee_zar"),
+      supabase.from("coaches").select("id, full_name, specialty").eq("active", true).order("full_name"),
+    ])
+    setCoachesList(cRows || [])
     setFees(feeRows || []); setLoading(false)
   }
 
@@ -41,6 +46,11 @@ export default function AdminDashboard() {
     const { data: { user } } = await supabase.auth.getUser()
     await supabase.from('memberships').update({ payment_status: status, payment_verified_by: user?.id, payment_verified_at: new Date().toISOString() }).eq('id', id)
     setMsg(`Payment marked as ${status}.`); await loadAdminData()
+  }
+
+  async function assignCoach(membershipId: string, newCoachId: string) {
+    await supabase.from("memberships").update({ coach_id: newCoachId || null }).eq("id", membershipId)
+    setMsg("Athlete squad allocation updated!"); await loadAdminData()
   }
 
   async function toggleIdVerified(id: string, current: boolean) {
@@ -93,7 +103,7 @@ export default function AdminDashboard() {
         <div className="bg-white border rounded-2xl overflow-x-auto shadow-sm">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-900 text-white text-xs uppercase">
-              <tr><th className="p-4">Athlete & Category</th><th className="p-4">EFT Ref & POP</th><th className="p-4">ID Check</th><th className="p-4">2027 ASA Licence</th></tr>
+              <tr><th className="p-4">Athlete & Category</th><th className="p-4">EFT Ref & POP</th><th className="p-4">Assigned Coach</th><th className="p-4">ID Check</th><th className="p-4">2027 ASA Licence</th></tr>
             </thead>
             <tbody className="divide-y">
               {memberships.map((m) => (
@@ -107,6 +117,18 @@ export default function AdminDashboard() {
                       <button onClick={() => verifyPayment(m.id, 'verified')} className="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold"><CheckCircle className="w-3 h-3 inline" /> Approve</button>
                       <button onClick={() => verifyPayment(m.id, 'rejected')} className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded"><XCircle className="w-3 h-3 inline" /> Reject</button>
                     </div>
+                  </td>
+                  <td className="p-4">
+                    <select
+                      value={m.coach_id || ""}
+                      onChange={(e) => assignCoach(m.id, e.target.value)}
+                      className="px-2.5 py-1.5 border rounded-lg text-xs bg-white max-w-[170px]"
+                    >
+                      <option value="">Unassigned</option>
+                      {coachesList.map((c) => (
+                        <option key={c.id} value={c.id}>{c.full_name}</option>
+                      ))}
+                    </select>
                   </td>
                   <td className="p-4">
                     {m.id_document_path ? (

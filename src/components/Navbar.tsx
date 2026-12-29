@@ -31,6 +31,11 @@ export default async function Navbar() {
         <div className="flex items-center gap-2">
           {user ? (
             <>
+              {(role === 'coach' || role === 'admin') && (
+                <Link href="/coach" className="flex items-center gap-1 bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold hover:border-amber-500">
+                  My Squad
+                </Link>
+              )}
               {role === 'admin' && (
                 <Link href="/admin" className="flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
                   <ShieldCheck className="w-4 h-4" /> Admin

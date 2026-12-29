@@ -13,6 +13,10 @@ export default function AthletePortal() {
   const [profile, setProfile] = useState<any>(null)
   const [membership, setMembership] = useState<any>(null)
   const [fees, setFees] = useState<any[]>([])
+  const [coaches, setCoaches] = useState<any[]>([])
+  const [disciplines, setDisciplines] = useState<any[]>([])
+  const [coachId, setCoachId] = useState("")
+  const [disciplineId, setDisciplineId] = useState("")
   const [bank, setBank] = useState<any>(null)
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
@@ -43,7 +47,12 @@ export default function AthletePortal() {
     }
     const { data: mem } = await supabase.from('memberships').select('*').eq('athlete_id', user.id).eq('season_year', 2027).maybeSingle()
     setMembership(mem)
-    const { data: feeList } = await supabase.from('fee_structures').select('*').eq('season_year', 2027).eq('is_active', true)
+    const [{ data: feeList }, { data: coachList }, { data: discList }] = await Promise.all([
+      supabase.from("fee_structures").select("*").eq("season_year", 2027).eq("is_active", true),
+      supabase.from("coaches").select("id, full_name, specialty").eq("active", true).order("full_name"),
+      supabase.from("disciplines").select("id, name").eq("active", true).order("name"),
+    ])
+    setCoaches(coachList || []); setDisciplines(discList || [])
     const { data: bankInfo } = await supabase.from('club_settings').select('*').eq('id', 1).maybeSingle()
     setBank(bankInfo); setFees(feeList || []); setLoading(false)
   }
@@ -73,7 +82,7 @@ export default function AthletePortal() {
       const cleanSurname = (profile.last_name || 'ATHLETE').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8)
       const eftRef = `BAC2027-${cleanSurname}-${Math.floor(1000 + Math.random() * 9000)}`
       const { error: memErr } = await supabase.from('memberships').insert({
-        athlete_id: profile.id, season_year: 2027, category: computedCategory, id_document_path: uploadedIdPath,
+        athlete_id: profile.id, season_year: 2027, category: computedCategory, coach_id: coachId || null, discipline_id: disciplineId || null, id_document_path: uploadedIdPath,
         indemnity_accepted: true, indemnity_signed_at: new Date().toISOString(),
         indemnity_signer_name: isJunior ? guardianName.trim() : `${profile.first_name} ${profile.last_name}`,
         eft_reference: eftRef, amount_due_zar: selectedFee ? Number(selectedFee.total_fee_zar) : 0,
@@ -160,6 +169,23 @@ export default function AthletePortal() {
             <div><label className="block text-xs font-medium mb-1">Date of Birth</label><input type="date" required value={dob} onChange={(e) => setDob(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" /></div>
             <div><label className="block text-xs font-medium mb-1">Gender</label><select value={gender} onChange={(e) => setGender(e.target.value as 'Male' | 'Female')} className="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option value="Male">Male</option><option value="Female">Female</option></select></div>
           </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium mb-1">Primary Discipline</label>
+              <select required value={disciplineId} onChange={(e) => setDisciplineId(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="">Select Discipline...</option>
+                {disciplines.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium mb-1">Training Coach</label>
+              <select required value={coachId} onChange={(e) => setCoachId(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="">Select Coach...</option>
+                {coaches.map((c) => <option key={c.id} value={c.id}>{c.full_name} ({c.specialty})</option>)}
+              </select>
+            </div>
+          </div>
+
           {dob && selectedFee && <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl flex justify-between items-center text-sm"><span><strong>{selectedFee.label}</strong></span><span className="font-bold">R {Number(selectedFee.total_fee_zar).toFixed(2)}</span></div>}
           {isJunior && (
             <div className="bg-slate-50 border p-4 rounded-xl space-y-3">
