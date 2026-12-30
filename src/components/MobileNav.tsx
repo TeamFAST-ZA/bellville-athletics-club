@@ -18,6 +18,9 @@ export default function MobileNav({ isLoggedIn }: { isLoggedIn: boolean }) {
 
       {open && (
         <div className="absolute left-0 right-0 top-16 bg-slate-950 border-b border-slate-800 px-4 py-4 space-y-2 shadow-xl z-50">
+          <Link href="/about" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">
+            About
+          </Link>
           <Link href="/disciplines" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">
             Disciplines
           </Link>

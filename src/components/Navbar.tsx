@@ -22,6 +22,7 @@ export default async function Navbar() {
         </Link>
 
         <div className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <Link href="/about" className="hover:text-amber-400 transition">About</Link>
           <Link href="/disciplines" className="hover:text-amber-400 transition">Disciplines</Link>
           <Link href="/coaches" className="hover:text-amber-400 transition">Coaches</Link>
           <Link href="/licensing" className="hover:text-amber-400 transition">2027 Licensing</Link>
