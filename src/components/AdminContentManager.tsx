@@ -5,10 +5,15 @@ import { Plus, Trash2, Pencil, Check, X, UserCheck } from 'lucide-react'
 
 export default function AdminContentManager() {
   const supabase = createClient()
-  const [section, setSection] = useState<'coaches' | 'disciplines' | 'events'>('coaches')
+  const [section, setSection] = useState<'coaches' | 'disciplines' | 'events' | 'reps'>('coaches')
   const [coaches, setCoaches] = useState<any[]>([])
   const [disciplines, setDisciplines] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
+  const [reps, setReps] = useState<any[]>([])
+  const [repName, setRepName] = useState("")
+  const [repEvent, setRepEvent] = useState("")
+  const [repYears, setRepYears] = useState("")
+  const [repRecent, setRepRecent] = useState(true)
   const [msg, setMsg] = useState<string | null>(null)
 
   const [coachName, setCoachName] = useState('')
@@ -40,12 +45,13 @@ export default function AdminContentManager() {
   useEffect(() => { loadAll() }, [])
 
   async function loadAll() {
-    const [{ data: c }, { data: d }, { data: e }] = await Promise.all([
-      supabase.from('coaches').select('*').order('full_name'),
-      supabase.from('disciplines').select('*').order('name'),
-      supabase.from('events').select('*').order('event_date'),
+    const [{ data: c }, { data: d }, { data: e }, { data: r }] = await Promise.all([
+      supabase.from("coaches").select("*").order("full_name"),
+      supabase.from("disciplines").select("*").order("name"),
+      supabase.from("events").select("*").order("event_date"),
+      supabase.from("international_athletes").select("*").order("is_recent", { ascending: false }).order("full_name"),
     ])
-    setCoaches(c || []); setDisciplines(d || []); setEvents(e || [])
+    setCoaches(c || []); setDisciplines(d || []); setEvents(e || []); setReps(r || [])
   }
 
   async function addCoach(e: React.FormEvent) {
@@ -100,7 +106,15 @@ export default function AdminContentManager() {
     else { setMsg(`Coach portal access granted to ${coachName}!`); loadAll() }
   }
 
-  async function removeItem(table: 'coaches' | 'disciplines' | 'events', id: string) {
+  async function addRep(e: React.FormEvent) {
+    e.preventDefault()
+    await supabase.from("international_athletes").insert({
+      full_name: repName.trim(), event: repEvent.trim(), championship_years: repYears.trim(), is_recent: repRecent,
+    })
+    setRepName(""); setRepEvent(""); setRepYears(""); setMsg("International representative added!"); loadAll()
+  }
+
+  async function removeItem(table: 'coaches' | 'disciplines' | 'events' | 'international_athletes', id: string) {
     await supabase.from(table).delete().eq('id', id)
     setMsg('Item removed.'); loadAll()
   }
@@ -108,9 +122,9 @@ export default function AdminContentManager() {
   return (
     <div className="space-y-6">
       <div className="flex gap-2">
-        {(['coaches', 'disciplines', 'events'] as const).map((s) => (
+        {(['coaches', 'disciplines', 'events', 'reps'] as const).map((s) => (
           <button key={s} onClick={() => setSection(s)} className={`px-4 py-1.5 rounded-lg text-xs font-bold uppercase ${section === s ? 'bg-amber-500 text-slate-950' : 'bg-white border'}`}>
-            {s} ({s === 'coaches' ? coaches.length : s === 'disciplines' ? disciplines.length : events.length})
+            {s === 'reps' ? `SA Reps (${reps.length})` : `${s} (${s === 'coaches' ? coaches.length : s === 'disciplines' ? disciplines.length : events.length})`}
           </button>
         ))}
       </div>
@@ -205,6 +219,33 @@ export default function AdminContentManager() {
                     </div>
                   </div>
                 )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {section === "reps" && (
+        <div className="grid md:grid-cols-3 gap-6">
+          <form onSubmit={addRep} className="bg-white border rounded-2xl p-5 space-y-3 h-fit">
+            <h3 className="font-bold text-sm">Add SA Representative</h3>
+            <input required placeholder="Athlete Full Name" value={repName} onChange={(e) => setRepName(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input required placeholder="Event (e.g. 100m / High Jump)" value={repEvent} onChange={(e) => setRepEvent(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <input required placeholder="Championship / Year (e.g. World U20 2024)" value={repYears} onChange={(e) => setRepYears(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" />
+            <label className="flex items-center gap-2 text-xs font-medium">
+              <input type="checkbox" checked={repRecent} onChange={(e) => setRepRecent(e.target.checked)} className="accent-amber-500" />
+              <span>Highlight as Recent Representative</span>
+            </label>
+            <button type="submit" className="w-full bg-slate-900 text-white py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-1"><Plus className="w-4 h-4" /> Save Representative</button>
+          </form>
+          <div className="md:col-span-2 space-y-2.5">
+            {reps.map((r) => (
+              <div key={r.id} className="bg-white border rounded-xl p-4 flex justify-between items-center gap-3">
+                <div>
+                  <p className="font-bold text-sm">{r.full_name} {r.is_recent && <span className="text-[10px] font-bold uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded ml-1">Recent</span>}</p>
+                  <p className="text-xs text-slate-600">{[r.event, r.championship_years].filter(Boolean).join(" • ")}</p>
+                </div>
+                <button onClick={() => removeItem("international_athletes", r.id)} className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
               </div>
             ))}
           </div>
