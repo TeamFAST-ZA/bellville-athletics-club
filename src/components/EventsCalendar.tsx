@@ -9,10 +9,17 @@ export default function EventsCalendar({ events }: { events: FixtureEvent[] }) {
   const filtered = filter === 'ALL' ? events : events.filter((e) => e.governing_body === filter)
 
   const badgeColor = (body: FixtureEvent['governing_body']) => {
-    if (body === 'WPA') return 'bg-amber-100 text-amber-900 border-amber-200'
+    if (body === 'World Athletics') return 'bg-orange-100 text-orange-900 border-orange-200'
+    if (body === 'WPA') return 'bg-sky-100 text-sky-900 border-sky-200'
     if (body === 'ASA') return 'bg-emerald-100 text-emerald-900 border-emerald-200'
-    if (body === 'World Athletics') return 'bg-sky-100 text-sky-900 border-sky-200'
     return 'bg-slate-200 text-slate-900 border-slate-300'
+  }
+
+  const cardGlow = (body: FixtureEvent['governing_body']) => {
+    if (body === 'World Athletics') return 'border-orange-300 shadow-[0_0_16px_rgba(249,115,22,0.22)] hover:border-orange-400'
+    if (body === 'WPA') return 'border-sky-300 shadow-[0_0_16px_rgba(14,165,233,0.22)] hover:border-sky-400'
+    if (body === 'ASA') return 'border-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.22)] hover:border-emerald-400'
+    return 'border-slate-300 shadow-sm hover:border-slate-400'
   }
 
   return (
@@ -22,7 +29,7 @@ export default function EventsCalendar({ events }: { events: FixtureEvent[] }) {
           <h2 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
             <Calendar className="w-6 h-6 text-amber-500" /> Upcoming Athletics Calendar
           </h2>
-          <p className="text-sm text-slate-600 mt-1">Auto-synced WPA, ASA, World Athletics & Bellville Club meetings.</p>
+          <p className="text-sm text-slate-600 mt-1">Auto-synced WPA, ASA, World Athletics &amp; Bellville Club meetings.</p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -42,7 +49,7 @@ export default function EventsCalendar({ events }: { events: FixtureEvent[] }) {
 
       <div className="grid md:grid-cols-2 gap-4">
         {filtered.map((ev) => (
-          <div key={ev.id} className="bg-white p-5 rounded-2xl border shadow-sm flex items-start justify-between gap-4 hover:border-amber-400 transition">
+          <div key={ev.id} className={`bg-white p-5 rounded-2xl border flex items-start justify-between gap-4 transition ${cardGlow(ev.governing_body)}`}>
             <div className="flex items-start gap-4">
               <div className={`px-3 py-2 rounded-xl border text-center shrink-0 min-w-[84px] ${badgeColor(ev.governing_body)}`}>
                 <span className="text-xs font-extrabold block">{ev.event_date}</span>
