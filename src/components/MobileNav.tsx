@@ -24,6 +24,9 @@ export default function MobileNav({ isLoggedIn }: { isLoggedIn: boolean }) {
           <Link href="/coaches" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">
             Coaches
           </Link>
+          <Link href="/kit" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">
+            Club Kit
+          </Link>
           <Link href="/contact" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">Contact</Link>
           <Link href="/contact" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">Contact</Link>
           <Link href="/licensing" onClick={() => setOpen(false)} className="block py-2 px-3 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-900 hover:text-amber-400">
