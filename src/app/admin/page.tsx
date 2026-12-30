@@ -108,7 +108,7 @@ export default function AdminDashboard() {
             <tbody className="divide-y">
               {memberships.map((m) => (
                 <tr key={m.id} className="hover:bg-slate-50">
-                  <td className="p-4"><p className="font-bold">{m.profiles?.first_name} {m.profiles?.last_name}</p><p className="text-xs text-slate-500">ID: {m.profiles?.id_number} • <span className="uppercase font-semibold text-amber-700">{m.category}</span></p></td>
+                  <td className="p-4"><p className="font-bold">{m.profiles?.first_name} {m.profiles?.last_name}</p><a href={"/admin/print/" + m.id} target="_blank" rel="noopener noreferrer" className="inline-block mt-1 text-xs font-semibold text-amber-700 underline">Print 2027 ASA & Club Forms</a><p className="text-xs text-slate-500">ID: {m.profiles?.id_number} • <span className="uppercase font-semibold text-amber-700">{m.category}</span></p></td>
                   <td className="p-4 space-y-1.5">
                     <p className="font-mono text-xs font-bold">{m.eft_reference} (R {Number(m.amount_due_zar).toFixed(2)})</p>
                     <div className="flex flex-wrap items-center gap-1.5">
