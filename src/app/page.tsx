@@ -31,7 +31,7 @@ export default async function HomePage() {
         <div className="relative max-w-5xl mx-auto px-4 py-20 sm:py-24 grid md:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
-              <Award className="w-3.5 h-3.5" /> Founded 1933 • WPA, ASA &amp; World Athletics
+              <Award className="w-3.5 h-3.5" /> Founded 1933 • WPA, ASA &amp; World Athletics Affiliated
             </span>
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
               Bellville Athletics Club <span className="text-amber-400">Track &amp; Field</span>
