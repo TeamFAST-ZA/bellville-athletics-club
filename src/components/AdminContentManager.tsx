@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { Plus, Trash2, Pencil, Check, X } from 'lucide-react'
+import { Plus, Trash2, Pencil, Check, X, UserCheck } from 'lucide-react'
 
 export default function AdminContentManager() {
   const supabase = createClient()
@@ -92,6 +92,14 @@ export default function AdminContentManager() {
     setEvTitle(''); setEvDate(''); setMsg('Event added!'); loadAll()
   }
 
+  async function grantCoachAccess(coachId: string, coachName: string) {
+    const { data, error } = await supabase.rpc("grant_coach_access", { target_coach_id: coachId })
+    if (error) { setMsg(error.message); return }
+    if (data === "NO_EMAIL") setMsg("Add the coach's email address first before granting access.")
+    else if (data === "NOT_REGISTERED") setMsg(`${coachName} has not created an account on the site yet. Ask them to sign up with their email first.`)
+    else { setMsg(`Coach portal access granted to ${coachName}!`); loadAll() }
+  }
+
   async function removeItem(table: 'coaches' | 'disciplines' | 'events', id: string) {
     await supabase.from(table).delete().eq('id', id)
     setMsg('Item removed.'); loadAll()
@@ -144,6 +152,15 @@ export default function AdminContentManager() {
                       {(c.phone || c.email) && <p className="text-xs text-slate-500 mt-1">{[c.phone, c.email].filter(Boolean).join(' • ')}</p>}
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      {c.profile_id ? (
+                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg flex items-center gap-1">
+                          <UserCheck className="w-3.5 h-3.5" /> Access Active
+                        </span>
+                      ) : (
+                        <button onClick={() => grantCoachAccess(c.id, c.full_name)} className="text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 px-2.5 py-1 rounded-lg flex items-center gap-1">
+                          <UserCheck className="w-3.5 h-3.5" /> Grant Coach Access
+                        </button>
+                      )}
                       <button onClick={() => startEditCoach(c)} title="Edit" className="text-slate-600 hover:text-slate-900 p-1.5"><Pencil className="w-4 h-4" /></button>
                       <button onClick={() => removeItem('coaches', c.id)} title="Delete" className="text-red-600 p-1.5"><Trash2 className="w-4 h-4" /></button>
                     </div>
