@@ -46,7 +46,7 @@ export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
   const [wpa, asa, wa] = await Promise.all([
     fetchWpSource('https://wpa.org.za', '', 'WPA', '/logos/wpa.jpg'),
     fetchWpSource('https://modernathlete.co.za', 'ASA', 'ASA', '/logos/asa.jpg'),
-    fetchWpSource('https://athletics.africa', 'World Athletics', 'World Athletics', '/logos/world-athletics.jpg'),
+    fetchWpSource('https://trackalerts.com', 'World Athletics', 'World Athletics', '/logos/world-athletics.jpg'),
   ])
 
   const waList = wa.length ? wa : [{ id: 'wa-fb', title: 'World Athletics Track & Field Coverage', source: 'World Athletics' as const, date: 'Latest', url: 'https://worldathletics.org', excerpt: 'International track & field championships, world records, and results.', imageUrl: '/logos/world-athletics.jpg' }]
