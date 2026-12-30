@@ -79,7 +79,8 @@ export default function ClubKitPage() {
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <ShoppingBag className="w-7 h-7 text-amber-500" /> Official Club Kit & Gear
         </h1>
-        <p className="text-slate-600 mt-1">Order official Bellville Athletics Club competition vests, crop tops, and tracksuits.</p>
+        <p className="text-slate-600 mt-1">Order official Bellville Athletics Club competition vests, ladies vests/crop tops, and tracksuits.</p>
+        <p className="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 inline-block px-3.5 py-1.5 rounded-xl mt-3">For clothing enquiries contact Adri Jordaan at 083 639 0071</p>
       </div>
 
       {err && <div className="bg-red-50 border border-red-200 text-red-700 p-3.5 rounded-xl text-sm flex gap-2"><AlertCircle className="w-4 h-4 shrink-0" />{err}</div>}
