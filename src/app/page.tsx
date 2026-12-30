@@ -21,20 +21,54 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen">
-      <section className="bg-slate-950 text-white py-20 px-4">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+            <section className="relative bg-slate-950 text-white overflow-hidden">
+        <img
+          src="/gallery/slide-6.jpg"
+          alt="Bellville Athletics Stadium Track"
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/90 to-rose-950/75" />
+        <div className="relative max-w-5xl mx-auto px-4 py-20 sm:py-24 grid md:grid-cols-2 gap-10 items-center">
           <div>
-            <p className="text-amber-400 text-xs font-bold uppercase tracking-wider mb-3 flex items-center gap-1.5"><Award className="w-4 h-4" /> WPA, ASA & World Athletics Affiliated</p>
-            <h1 className="text-4xl font-extrabold mb-4">Bellville Athletics Club <span className="text-amber-400">Track & Field</span></h1>
-            <p className="text-slate-300 mb-6">Register online for 2027 membership and your official ASA/WPA permanent licence.</p>
+            <span className="inline-flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+              <Award className="w-3.5 h-3.5" /> Founded 1933 • WPA, ASA &amp; World Athletics
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+              Bellville Athletics Club <span className="text-amber-400">Track &amp; Field</span>
+            </h1>
+            <p className="text-slate-200 text-base mb-7 leading-relaxed">
+              Developing Cape Town athletes from age 9 to international podiums. Register online for 2027 membership and your official ASA/WPA permanent licence.
+            </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/register" className="inline-flex items-center gap-2 bg-amber-500 text-slate-950 font-bold px-5 py-3 rounded-xl">Register 2027 <ArrowRight className="w-4 h-4" /></Link>
-              <Link href="/login" className="bg-slate-800 text-white font-semibold px-5 py-3 rounded-xl">Member Login</Link>
+              <Link href="/register" className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-3.5 rounded-xl shadow-lg transition">
+                Register 2027 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/login" className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/20 text-white font-semibold px-6 py-3.5 rounded-xl transition">
+                Member Portal
+              </Link>
             </div>
           </div>
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-sm text-slate-300">
-            <div className="flex gap-3"><MapPin className="w-5 h-5 text-amber-400 shrink-0" /><div><p className="font-semibold text-white">Bellville Athletics Stadium</p><p>Carl Cronje Drive, Bellville, Cape Town</p></div></div>
-            <div className="flex gap-3"><Clock className="w-5 h-5 text-amber-400 shrink-0" /><div><p className="font-semibold text-white">Training Times</p><p>Monday – Friday, 16:00 to 19:00</p></div></div>
+
+          <div className="bg-slate-950/80 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-4 text-sm text-slate-200 shadow-2xl">
+            <div className="flex gap-3">
+              <MapPin className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Bellville Athletics Stadium</p>
+                <p className="text-slate-300">Carl Cronje Drive, Bellville, Cape Town</p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Weekday Training Sessions</p>
+                <p className="text-slate-300">Monday – Friday, 16:00 to 19:00</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+              <div className="bg-white/5 rounded-xl p-2.5"><p className="text-lg font-extrabold text-amber-400">1933</p><p className="text-[11px] text-slate-400">Club Heritage</p></div>
+              <div className="bg-white/5 rounded-xl p-2.5"><p className="text-lg font-extrabold text-amber-400">13+</p><p className="text-[11px] text-slate-400">Event Coaches</p></div>
+              <div className="bg-white/5 rounded-xl p-2.5"><p className="text-lg font-extrabold text-amber-400">14</p><p className="text-[11px] text-slate-400">T&amp;F Disciplines</p></div>
+            </div>
           </div>
         </div>
       </section>

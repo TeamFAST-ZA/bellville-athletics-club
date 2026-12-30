@@ -99,6 +99,26 @@ export default function AdminDashboard() {
         </div>
       </div>
 
+      
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="bg-white border rounded-2xl p-4 shadow-sm">
+          <p className="text-xs font-bold uppercase text-slate-400">2027 Applications</p>
+          <p className="text-2xl font-extrabold text-slate-900 mt-1">{memberships.length}</p>
+        </div>
+        <div className="bg-white border rounded-2xl p-4 shadow-sm">
+          <p className="text-xs font-bold uppercase text-amber-600">Pending POP Review</p>
+          <p className="text-2xl font-extrabold text-amber-600 mt-1">{memberships.filter((m) => m.payment_status === "pending_verification").length}</p>
+        </div>
+        <div className="bg-white border rounded-2xl p-4 shadow-sm">
+          <p className="text-xs font-bold uppercase text-emerald-600">Licences Issued</p>
+          <p className="text-2xl font-extrabold text-emerald-700 mt-1">{memberships.filter((m) => m.asa_licence_number).length}</p>
+        </div>
+        <div className="bg-slate-950 text-white rounded-2xl p-4 shadow-sm">
+          <p className="text-xs font-bold uppercase text-amber-400">Verified Fees (ZAR)</p>
+          <p className="text-2xl font-extrabold mt-1">R {memberships.filter((m) => m.payment_status === "verified").reduce((s, m) => s + Number(m.amount_due_zar || 0), 0).toFixed(0)}</p>
+        </div>
+      </div>
+
       {msg && <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3.5 rounded-xl mb-5 text-sm">{msg}</div>}
 
       {tab === 'applications' && (

@@ -20,13 +20,13 @@ export default function ClubSlideshow({ images }: { images: string[] }) {
   const next = () => setIndex((i) => (i + 1) % images.length)
 
   return (
-    <section className="py-12 px-4 bg-slate-900 border-b border-slate-800">
+    <section className="py-14 px-4 bg-slate-50 border-b">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-center justify-between mb-4">
-          <p className="text-amber-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+          <p className="text-rose-800 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
             <Camera className="w-4 h-4" /> Bellville Athletics Club in Action
           </p>
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-xs text-slate-500 font-medium">
             {index + 1} / {images.length}
           </span>
         </div>
