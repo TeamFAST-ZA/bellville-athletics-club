@@ -8,9 +8,9 @@ export interface NewsArticle {
   imageUrl?: string
 }
 
-const HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)',
-  'Accept': 'application/xml, text/xml, application/json, text/html',
+const CHROME_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  'Accept': 'application/json, application/xml, text/xml, text/html',
 }
 
 const clean = (s: string) =>
@@ -22,34 +22,11 @@ const fmtDate = (raw?: string) => {
   return isNaN(d.getTime()) ? 'Latest' : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-async function fetchOfficialWorldAthletics(): Promise<NewsArticle[]> {
-  try {
-    const waHost = ['https://worldathletics', 'org'].join('.')
-    const res = await fetch(`${waHost}/sitemaps/news.xml`, { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
-    if (!res.ok) return []
-    const xml = await res.text()
-    const locs = [...xml.matchAll(/<loc>(https:\/\/worldathletics\.org\/news\/[^<]+)<\/loc>/gi)].map((m) => m[1]).slice(0, 4)
-    return locs.map((url, idx) => {
-      const slug = url.split('/').filter(Boolean).pop() || 'world-athletics-news'
-      const title = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      return {
-        id: `WA-official-${idx}`,
-        title,
-        source: 'World Athletics' as const,
-        date: 'World Athletics',
-        url,
-        excerpt: 'Official news story directly from World Athletics.',
-        imageUrl: '/logos/world-athletics.jpg',
-      }
-    })
-  } catch { return [] }
-}
-
 async function fetchWpSource(baseUrl: string, searchQuery: string, limit: number, source: NewsArticle['source'], fallbackImg: string): Promise<NewsArticle[]> {
   try {
     const query = searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : ''
     const endpoint = `${baseUrl}/wp-json/wp/v2/posts?per_page=${limit}&_embed${query}`
-    const res = await fetch(endpoint, { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
+    const res = await fetch(endpoint, { headers: CHROME_HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
     if (!res.ok) return []
     const posts = await res.json()
     if (!Array.isArray(posts)) return []
@@ -65,15 +42,48 @@ async function fetchWpSource(baseUrl: string, searchQuery: string, limit: number
   } catch { return [] }
 }
 
+async function fetchOfficialWaFromGoogleRss(): Promise<NewsArticle[]> {
+  try {
+    const base = ['https://news.google', 'com/rss/search?q='].join('.')
+    const res = await fetch(`${base}${encodeURIComponent('site:worldathletics.org')}&hl=en&gl=US&ceid=US:en`, {
+      headers: CHROME_HEADERS,
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!res.ok) return []
+    const xml = await res.text()
+    const items = (xml.match(/<item[\s\S]*?<\/item>/gi) || []).slice(0, 3)
+    return items.map((item, idx) => {
+      const get = (t: string) => item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i'))?.[1] || ''
+      const title = clean(get('title')).replace(/\s+-\s+World Athletics.*$/i, '')
+      return {
+        id: `WA-official-${idx}`,
+        title: title || 'World Athletics Official Update',
+        source: 'World Athletics' as const,
+        date: fmtDate(clean(get('pubDate'))),
+        url: clean(get('link')) || 'https://worldathletics.org',
+        excerpt: 'Official news story published on worldathletics.org.',
+        imageUrl: '/logos/world-athletics.jpg',
+      }
+    })
+  } catch { return [] }
+}
+
 export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
-  const [waOfficial, waGlobal, asa, wpa] = await Promise.all([
-    fetchOfficialWorldAthletics(),
-    fetchWpSource('https://trackalerts.com', 'World Athletics', 3, 'World Athletics', '/logos/world-athletics.jpg'),
+  const [waOfficial, waPhotos, asa, wpa] = await Promise.all([
+    fetchOfficialWaFromGoogleRss(),
+    fetchWpSource('https://trackalerts.com', 'World Athletics', 4, 'World Athletics', '/logos/world-athletics.jpg'),
     fetchWpSource('https://modernathlete.co.za', 'ASA', 5, 'ASA', '/logos/asa.jpg'),
     fetchWpSource('https://wpa.org.za', '', 5, 'WPA', '/logos/wpa.jpg'),
   ])
 
-  const waCombined = [...waOfficial, ...waGlobal]
+  const waCombined: NewsArticle[] = []
+  const maxWa = Math.max(waPhotos.length, waOfficial.length)
+  for (let i = 0; i < maxWa; i++) {
+    if (waPhotos[i]) waCombined.push(waPhotos[i])
+    if (waOfficial[i]) waCombined.push(waOfficial[i])
+  }
+
   const waList = waCombined.length ? waCombined : [{ id: 'wa-fb', title: 'World Athletics News & Results', source: 'World Athletics' as const, date: 'Latest', url: 'https://worldathletics.org', excerpt: 'Official international track & field stories.', imageUrl: '/logos/world-athletics.jpg' }]
   const asaList = asa.length ? asa : [{ id: 'asa-fb', title: 'Athletics South Africa News', source: 'ASA' as const, date: 'Latest', url: 'https://athleticssa.org.za', excerpt: 'National championships and circulars.', imageUrl: '/logos/asa.jpg' }]
   const wpaList = wpa.length ? wpa : [{ id: 'wpa-fb', title: 'Western Province Athletics News', source: 'WPA' as const, date: 'Latest', url: 'https://wpa.org.za', excerpt: 'Cape Town track & field leagues.', imageUrl: '/logos/wpa.jpg' }]
