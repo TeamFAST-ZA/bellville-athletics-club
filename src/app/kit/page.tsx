@@ -95,8 +95,14 @@ export default function ClubKitPage() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {items.map((item) => (
-          <div key={item.id} className="bg-white border rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div key={item.id} className="bg-white border rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between space-y-4">
             <div>
+              {item.image_url && (
+                <div className="h-44 w-full bg-white border-b flex items-center justify-center p-3">
+                  <img src={item.image_url} alt={item.name} className="max-h-full max-w-full object-contain" />
+                </div>
+              )}
+              <div className="px-6 pt-4">
               <div className="flex justify-between items-start gap-2">
                 <h2 className="font-bold text-lg">{item.name}</h2>
                 <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${item.in_stock ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}`}>
@@ -105,10 +111,11 @@ export default function ClubKitPage() {
               </div>
               <p className="text-sm text-slate-600 mt-2">{item.description}</p>
               <p className="text-2xl font-extrabold text-slate-900 mt-4">R {Number(item.price_zar).toFixed(2)}</p>
+              </div>
             </div>
 
             {user ? (
-              <div className="space-y-3 pt-3 border-t">
+              <div className="space-y-3 px-6 pb-6 pt-3 border-t">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-xs font-medium mb-1">Size</label>
@@ -126,9 +133,9 @@ export default function ClubKitPage() {
                 </button>
               </div>
             ) : (
-              <Link href="/login" className="block text-center bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm">
+              <div className="px-6 pb-6"><Link href="/login" className="block text-center bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm">
                 Sign In to Order Kit
-              </Link>
+              </Link></div>
             )}
           </div>
         ))}
