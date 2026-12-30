@@ -51,14 +51,14 @@ export default async function HomePage() {
           <p className="text-sm sm:text-base text-slate-600 max-w-3xl mx-auto leading-relaxed">
             Bellville Athletics Club (Track and Field) is located at the Bellville Athletics Stadium, Carl Cronje Drive, Bellville, South Africa. Specializing in Track and Field Athletics, our coaches offer coaching across all disciplines between 16:00 and 19:00 on weekdays. We are affiliated with WPA, ASA, and World Athletics.
           </p>
-          <div className="pt-6 grid grid-cols-3 gap-6 max-w-xl mx-auto items-center justify-items-center">
-            <a href="https://wpa.org.za" target="_blank" rel="noopener noreferrer" title="Western Province Athletics" className="w-40 sm:w-48 h-24 flex items-center justify-center overflow-hidden hover:opacity-80 transition">
-              <img src="/logos/wpa.jpg" alt="Western Province Athletics" className="w-full h-full object-contain scale-150" />
+          <div className="pt-6 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl mx-auto items-center justify-items-center">
+            <a href="https://wpa.org.za" target="_blank" rel="noopener noreferrer" title="Western Province Athletics" className="w-full h-16 sm:h-24 flex items-center justify-center overflow-hidden hover:opacity-80 transition">
+              <img src="/logos/wpa.jpg" alt="Western Province Athletics" className="w-full h-full object-contain scale-110 sm:scale-125" />
             </a>
-            <a href="https://athleticssa.org.za" target="_blank" rel="noopener noreferrer" title="Athletics South Africa" className="w-36 sm:w-44 h-24 flex items-center justify-center p-2 hover:opacity-80 transition">
+            <a href="https://athleticssa.org.za" target="_blank" rel="noopener noreferrer" title="Athletics South Africa" className="w-full h-16 sm:h-24 flex items-center justify-center p-1 sm:p-2 hover:opacity-80 transition">
               <img src="/logos/asa.jpg" alt="Athletics South Africa" className="max-h-full max-w-full object-contain" />
             </a>
-            <a href="https://worldathletics.org" target="_blank" rel="noopener noreferrer" title="World Athletics" className="w-36 sm:w-44 h-24 flex items-center justify-center p-2 hover:opacity-80 transition">
+            <a href="https://worldathletics.org" target="_blank" rel="noopener noreferrer" title="World Athletics" className="w-full h-16 sm:h-24 flex items-center justify-center p-1 sm:p-2 hover:opacity-80 transition">
               <img src="/logos/world-athletics.jpg" alt="World Athletics" className="max-h-full max-w-full object-contain" />
             </a>
           </div>
