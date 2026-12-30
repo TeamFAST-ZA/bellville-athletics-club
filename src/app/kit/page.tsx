@@ -62,6 +62,13 @@ export default function ClubKitPage() {
     setOrderingId(null)
   }
 
+  async function cancelOrder(orderId: string) {
+    if (!confirm("Cancel and delete this pending kit order?")) return
+    const { error } = await supabase.from("kit_orders").delete().eq("id", orderId)
+    if (error) setErr(error.message)
+    else { setMsg("Pending order removed."); await loadKitData() }
+  }
+
   async function uploadOrderPop(orderId: string) {
     const file = popFiles[orderId]
     if (!file || !user) return
@@ -144,6 +151,11 @@ export default function ClubKitPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold uppercase px-2.5 py-1 rounded-lg bg-slate-100">{o.status.replace('_', ' ')}</span>
+                  {o.status === "pending_payment" && (
+                    <button onClick={() => cancelOrder(o.id)} className="text-xs font-semibold text-red-600 hover:text-red-800 px-2 py-1 rounded-lg border border-red-200 hover:bg-red-50">
+                      Delete
+                    </button>
+                  )}
                   <input type="file" accept=".pdf,image/*" onChange={(e) => setPopFiles({ ...popFiles, [o.id]: e.target.files?.[0] || null })} className="text-xs max-w-[180px]" />
                   <button disabled={!popFiles[o.id] || uploadingId === o.id} onClick={() => uploadOrderPop(o.id)} className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1">
                     <Upload className="w-3.5 h-3.5" /> {uploadingId === o.id ? 'Uploading...' : 'Upload POP'}
