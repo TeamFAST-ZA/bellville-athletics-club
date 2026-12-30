@@ -22,7 +22,21 @@ const fmtDate = (raw?: string) => {
   return isNaN(d.getTime()) ? 'Latest' : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-async function fetchGoogleNewsRss(query: string, source: NewsArticle['source'], fallbackImg: string): Promise<NewsArticle[]> {
+async function resolveOgImage(articleUrl: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(articleUrl, { headers: HEADERS, redirect: 'follow', next: { revalidate: 3600 }, signal: AbortSignal.timeout(4500) })
+    if (!res.ok) return undefined
+    const html = await res.text()
+    const og =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
+    if (!og || /google\.com|gstatic|googleusercontent/i.test(og)) return undefined
+    return og.startsWith('http') ? og : new URL(og, res.url || articleUrl).toString()
+  } catch { return undefined }
+}
+
+async function fetchGoogleNewsWithPhotos(query: string, source: NewsArticle['source'], fallbackImg: string): Promise<NewsArticle[]> {
   try {
     const base = ['https://news.google', 'com/rss/search?q='].join('.')
     const res = await fetch(`${base}${encodeURIComponent(query)}&hl=en-ZA&gl=ZA&ceid=ZA:en`, {
@@ -33,11 +47,13 @@ async function fetchGoogleNewsRss(query: string, source: NewsArticle['source'], 
     if (!res.ok) return []
     const xml = await res.text()
     const items = (xml.match(/<item[\s\S]*?<\/item>/gi) || []).slice(0, 5)
-    return items.map((item, idx) => {
+    return Promise.all(items.map(async (item, idx) => {
       const get = (t: string) => item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i'))?.[1] || ''
       const link = clean(get('link'))
       const title = clean(get('title')).replace(/\s+-\s+[^-]+$/, '')
       const publisher = clean(get('source'))
+      const descHref = get('description').match(/href="(https?:\/\/[^"]+)"/i)?.[1]
+      const photo = (descHref && !/news\.google/.test(descHref) ? await resolveOgImage(descHref) : undefined) || (await resolveOgImage(link))
       return {
         id: `${source}-gn-${idx}`,
         title: title || `${source} News Update`,
@@ -45,45 +61,16 @@ async function fetchGoogleNewsRss(query: string, source: NewsArticle['source'], 
         date: fmtDate(clean(get('pubDate'))),
         url: link,
         excerpt: publisher ? `Via ${publisher} — click to read full story.` : `Latest ${source} track & field update.`,
-        imageUrl: fallbackImg,
+        imageUrl: photo || fallbackImg,
       }
-    })
+    }))
   } catch { return [] }
 }
 
-async function fetchAsaArticles(): Promise<NewsArticle[]> {
+async function fetchWpaPosts(): Promise<NewsArticle[]> {
   try {
-    const res = await fetch('https://athleticssa.org.za', { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
-    if (res.ok) {
-      const html = await res.text()
-      const matches = [...html.matchAll(/<a[^>]+href="(https:\/\/athleticssa\.org\.za\/[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
-      const seen = new Set<string>()
-      const list: NewsArticle[] = []
-      for (const m of matches) {
-        const url = m[1]
-        const title = clean(m[2])
-        if (title.length < 18 || /read more|see more|contact|rules|regulations/i.test(title) || seen.has(title)) continue
-        seen.add(title)
-        list.push({
-          id: `ASA-web-${list.length}`,
-          title,
-          source: 'ASA',
-          date: 'Athletics SA',
-          url,
-          excerpt: 'Official news & competition coverage from Athletics South Africa.',
-          imageUrl: '/logos/asa.jpg',
-        })
-        if (list.length >= 5) break
-      }
-      if (list.length > 0) return list
-    }
-  } catch {}
-  return fetchGoogleNewsRss('"Athletics South Africa"', 'ASA', '/logos/asa.jpg')
-}
-
-async function fetchWpaArticles(): Promise<NewsArticle[]> {
-  try {
-    const res = await fetch('https://wpa.org.za', { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
+    const wpEndpoint = ['https://wpa.org.za', 'wp-json/wp/v2/posts?per_page=5&_embed'].join('/')
+    const res = await fetch(wpEndpoint, { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
     if (res.ok) {
       const posts = await res.json()
       if (Array.isArray(posts) && posts.length > 0) {
@@ -99,14 +86,14 @@ async function fetchWpaArticles(): Promise<NewsArticle[]> {
       }
     }
   } catch {}
-  return fetchGoogleNewsRss('"Western Province Athletics"', 'WPA', '/logos/wpa.jpg')
+  return fetchGoogleNewsWithPhotos('"Western Province Athletics"', 'WPA', '/logos/wpa.jpg')
 }
 
 export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
   const [wa, asa, wpa] = await Promise.all([
-    fetchGoogleNewsRss('"World Athletics" track field', 'World Athletics', '/logos/world-athletics.jpg'),
-    fetchAsaArticles(),
-    fetchWpaArticles(),
+    fetchGoogleNewsWithPhotos('"World Athletics" track field', 'World Athletics', '/logos/world-athletics.jpg'),
+    fetchGoogleNewsWithPhotos('"Athletics South Africa"', 'ASA', '/logos/asa.jpg'),
+    fetchWpaPosts(),
   ])
 
   const mixed: NewsArticle[] = []
