@@ -42,7 +42,7 @@ export default function PrintFormsPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 border p-2.5">
-          <p><strong>Role:</strong> [X] Athlete</p>
+          <p><strong>Role:</strong> [X] {m.role_type || "Athlete"}</p>
           <p><strong>Discipline:</strong> [X] Track & Field</p>
           <p><strong>Demographics (SRSA):</strong> {p.race || 'N/A'}</p>
           <p><strong>Age Category:</strong> {m.category.toUpperCase()}</p>

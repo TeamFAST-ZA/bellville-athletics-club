@@ -28,6 +28,7 @@ export default function AthletePortal() {
   const [error, setError] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
 
+  const [roleType, setRoleType] = useState<'Athlete' | 'Coach' | 'Management'>('Athlete')
   const [title, setTitle] = useState('Mr')
   const [initials, setInitials] = useState('')
   const [idType, setIdType] = useState('ID Book/Card')
@@ -80,7 +81,9 @@ export default function AthletePortal() {
 
   const computedCategory = !dob ? 'senior' : new Date(dob).getFullYear() >= 2008 ? 'junior' : (2027 - new Date(dob).getFullYear() >= 35 ? 'masters' : 'senior')
   const selectedFee = fees.find((f) => f.category === computedCategory)
-  const isJunior = computedCategory === 'junior'
+  const isJunior = computedCategory === 'junior' && roleType === 'Athlete'
+  const isExempt = roleType === 'Coach' || roleType === 'Management'
+  const finalAmountDue = isExempt ? 0 : (selectedFee ? Number(selectedFee.total_fee_zar) : 0)
 
   const toggleEvent = (ev: string) =>
     setSelectedEvents((prev) => (prev.includes(ev) ? prev.filter((x) => x !== ev) : [...prev, ev]))
@@ -116,14 +119,14 @@ export default function AthletePortal() {
       const cleanSurname = (profile.last_name || 'ATHLETE').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 8)
       const eftRef = `BAC2027-${cleanSurname}-${Math.floor(1000 + Math.random() * 9000)}`
       const { error: memErr } = await supabase.from('memberships').insert({
-        athlete_id: profile.id, season_year: 2027, category: computedCategory,
+        athlete_id: profile.id, season_year: 2027, category: computedCategory, role_type: roleType,
         coach_id: coachId || null, club_events: selectedEvents, prev_licence_number: prevLicence.trim() || null,
         id_document_path: uploadedIdPath, indemnity_accepted: true, indemnity_signed_at: new Date().toISOString(),
         indemnity_signer_name: isJunior ? guardianName.trim() : `${profile.first_name} ${profile.last_name}`,
         signature_data_url: signatureUrl, guardian_signature_data_url: isJunior ? guardianSigUrl : null,
         signed_language: lang, eft_reference: eftRef,
-        amount_due_zar: selectedFee ? Number(selectedFee.total_fee_zar) : 0,
-        payment_status: 'pending_upload', licence_status: 'unassigned',
+        amount_due_zar: finalAmountDue,
+        payment_status: isExempt ? 'verified' : 'pending_upload', licence_status: 'unassigned',
       })
       if (memErr) throw memErr
       setSuccessMsg(lang === 'af' ? '2027 Vorm digitaal geteken en ingedien!' : '2027 Bellville & ASA forms digitally signed and submitted!')
@@ -206,6 +209,24 @@ export default function AthletePortal() {
             <h2 className="text-lg font-bold">{lang === 'af' ? '2027 Registrasie & ASA Lisensievorm' : '2027 Club Registration & ASA Permanent Licence Form'}</h2>
             <p className="text-xs text-slate-500 mt-0.5">{lang === 'af' ? 'Voltooi en teken elektronies — geen aflaai of skandering nodig nie.' : 'Complete and sign electronically — no PDF download or scanning required.'}</p>
           </div>
+          <div>
+            <label className="block text-xs font-medium mb-1.5">{lang === "af" ? "Registrasie Rol:" : "Registering As:"}</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(["Athlete", "Coach", "Management"] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setRoleType(r)}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                    roleType === r ? "bg-slate-900 text-amber-400 border-slate-900" : "bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {r === "Athlete" ? (lang === "af" ? "Atleet" : "Athlete") : r === "Coach" ? (lang === "af" ? "Afrigter (R0)" : "Coach (R0)") : (lang === "af" ? "Bestuur (R0)" : "Management (R0)")}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid sm:grid-cols-4 gap-3">
             <div><label className="block text-xs font-medium mb-1">{lang === 'af' ? 'Titel' : 'Title'}</label><select value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm bg-white"><option>Mr</option><option>Ms</option><option>Mrs</option><option>Dr</option></select></div>
             <div><label className="block text-xs font-medium mb-1">{lang === 'af' ? 'Voorletters' : 'Initials'}</label><input required value={initials} onChange={(e) => setInitials(e.target.value)} className="w-full px-3 py-2 border rounded-xl text-sm" /></div>
@@ -247,7 +268,17 @@ export default function AthletePortal() {
             </div>
           </div>
 
-          {dob && selectedFee && <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl flex justify-between items-center text-sm"><span><strong>{selectedFee.label}</strong> (R320 Club + R{Number(selectedFee.wpa_licence_fee_zar)} ASA)</span><span className="font-bold">R {Number(selectedFee.total_fee_zar).toFixed(2)}</span></div>}
+          {dob && (isExempt ? (
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 p-3.5 rounded-xl flex justify-between items-center text-sm">
+              <span><strong>Bellville {roleType}</strong> — Club &amp; Licence Fee Exempt</span>
+              <span className="font-extrabold">R 0.00</span>
+            </div>
+          ) : selectedFee && (
+            <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl flex justify-between items-center text-sm">
+              <span><strong>{selectedFee.label}</strong> (R320 Club + R{Number(selectedFee.wpa_licence_fee_zar)} ASA)</span>
+              <span className="font-extrabold">R {Number(selectedFee.total_fee_zar).toFixed(2)}</span>
+            </div>
+          ))}
 
           {isJunior && (
             <div className="bg-slate-50 border p-4 rounded-xl space-y-3">
