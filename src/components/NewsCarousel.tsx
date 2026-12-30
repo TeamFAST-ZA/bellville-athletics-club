@@ -28,9 +28,9 @@ export default function NewsCarousel({ articles }: { articles: NewsArticle[] }) 
   }
 
   const badgeStyle = (source: NewsArticle['source']) => {
-    if (source === 'WPA') return 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-    if (source === 'ASA') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-    return 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+    if (source === 'World Athletics') return 'bg-orange-500/20 text-orange-300 border-orange-500/40'
+    if (source === 'WPA') return 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+    return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
   }
 
   const fallbackLogo = (source: NewsArticle['source']) => {

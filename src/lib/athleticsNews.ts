@@ -10,7 +10,7 @@ export interface NewsArticle {
 
 const HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-  'Accept': 'application/json, application/rss+xml, application/xml, text/xml, text/html',
+  'Accept': 'application/json',
 }
 
 const clean = (s: string) =>
@@ -22,86 +22,43 @@ const fmtDate = (raw?: string) => {
   return isNaN(d.getTime()) ? 'Latest' : d.toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-async function resolveOgImage(articleUrl: string): Promise<string | undefined> {
+async function fetchWpSource(baseUrl: string, searchQuery: string, source: NewsArticle['source'], fallbackImg: string): Promise<NewsArticle[]> {
   try {
-    const res = await fetch(articleUrl, { headers: HEADERS, redirect: 'follow', next: { revalidate: 3600 }, signal: AbortSignal.timeout(4500) })
-    if (!res.ok) return undefined
-    const html = await res.text()
-    const og =
-      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
-      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ||
-      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)?.[1]
-    if (!og || /google\.com|gstatic|googleusercontent/i.test(og)) return undefined
-    return og.startsWith('http') ? og : new URL(og, res.url || articleUrl).toString()
-  } catch { return undefined }
-}
-
-async function fetchGoogleNewsWithPhotos(query: string, source: NewsArticle['source'], fallbackImg: string): Promise<NewsArticle[]> {
-  try {
-    const base = ['https://news.google', 'com/rss/search?q='].join('.')
-    const res = await fetch(`${base}${encodeURIComponent(query)}&hl=en-ZA&gl=ZA&ceid=ZA:en`, {
-      headers: HEADERS,
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(5000),
-    })
+    const query = searchQuery ? `&search=${encodeURIComponent(searchQuery)}` : ''
+    const endpoint = `${baseUrl}/wp-json/wp/v2/posts?per_page=5&_embed${query}`
+    const res = await fetch(endpoint, { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
     if (!res.ok) return []
-    const xml = await res.text()
-    const items = (xml.match(/<item[\s\S]*?<\/item>/gi) || []).slice(0, 5)
-    return Promise.all(items.map(async (item, idx) => {
-      const get = (t: string) => item.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`, 'i'))?.[1] || ''
-      const link = clean(get('link'))
-      const title = clean(get('title')).replace(/\s+-\s+[^-]+$/, '')
-      const publisher = clean(get('source'))
-      const descHref = get('description').match(/href="(https?:\/\/[^"]+)"/i)?.[1]
-      const photo = (descHref && !/news\.google/.test(descHref) ? await resolveOgImage(descHref) : undefined) || (await resolveOgImage(link))
-      return {
-        id: `${source}-gn-${idx}`,
-        title: title || `${source} News Update`,
-        source,
-        date: fmtDate(clean(get('pubDate'))),
-        url: link,
-        excerpt: publisher ? `Via ${publisher} — click to read full story.` : `Latest ${source} track & field update.`,
-        imageUrl: photo || fallbackImg,
-      }
+    const posts = await res.json()
+    if (!Array.isArray(posts)) return []
+    return posts.map((p: any, i: number) => ({
+      id: `${source}-${p.id || i}`,
+      title: clean(p.title?.rendered || `${source} News`),
+      source,
+      date: fmtDate(p.date),
+      url: p.link || baseUrl,
+      excerpt: clean(p.excerpt?.rendered || '').slice(0, 120) + '...',
+      imageUrl: p._embedded?.['wp:featuredmedia']?.[0]?.source_url || p.content?.rendered?.match(/<img[^>]+src="([^"]+)"/i)?.[1] || fallbackImg,
     }))
   } catch { return [] }
 }
 
-async function fetchWpaPosts(): Promise<NewsArticle[]> {
-  try {
-    const wpEndpoint = ['https://wpa.org.za', 'wp-json/wp/v2/posts?per_page=5&_embed'].join('/')
-    const res = await fetch(wpEndpoint, { headers: HEADERS, next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) })
-    if (res.ok) {
-      const posts = await res.json()
-      if (Array.isArray(posts) && posts.length > 0) {
-        return posts.map((p: any, i: number) => ({
-          id: `WPA-${p.id || i}`,
-          title: clean(p.title?.rendered || 'WPA News'),
-          source: 'WPA' as const,
-          date: fmtDate(p.date),
-          url: p.link || 'https://wpa.org.za',
-          excerpt: clean(p.excerpt?.rendered || '').slice(0, 120) + '...',
-          imageUrl: p._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/logos/wpa.jpg',
-        }))
-      }
-    }
-  } catch {}
-  return fetchGoogleNewsWithPhotos('"Western Province Athletics"', 'WPA', '/logos/wpa.jpg')
-}
-
 export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
-  const [wa, asa, wpa] = await Promise.all([
-    fetchGoogleNewsWithPhotos('"World Athletics" track field', 'World Athletics', '/logos/world-athletics.jpg'),
-    fetchGoogleNewsWithPhotos('"Athletics South Africa"', 'ASA', '/logos/asa.jpg'),
-    fetchWpaPosts(),
+  const [wpa, asa, wa] = await Promise.all([
+    fetchWpSource('https://wpa.org.za', '', 'WPA', '/logos/wpa.jpg'),
+    fetchWpSource('https://modernathlete.co.za', 'ASA', 'ASA', '/logos/asa.jpg'),
+    fetchWpSource('https://athletics.africa', 'World Athletics', 'World Athletics', '/logos/world-athletics.jpg'),
   ])
 
+  const waList = wa.length ? wa : [{ id: 'wa-fb', title: 'World Athletics Track & Field Coverage', source: 'World Athletics' as const, date: 'Latest', url: 'https://worldathletics.org', excerpt: 'International track & field championships, world records, and results.', imageUrl: '/logos/world-athletics.jpg' }]
+  const asaList = asa.length ? asa : [{ id: 'asa-fb', title: 'Athletics South Africa News & Championships', source: 'ASA' as const, date: 'Latest', url: 'https://athleticssa.org.za', excerpt: 'National track & field championships, team selections, and circulars.', imageUrl: '/logos/asa.jpg' }]
+  const wpaList = wpa.length ? wpa : [{ id: 'wpa-fb', title: 'Western Province Athletics League & News', source: 'WPA' as const, date: 'Latest', url: 'https://wpa.org.za', excerpt: 'Cape Town track & field leagues and provincial announcements.', imageUrl: '/logos/wpa.jpg' }]
+
   const mixed: NewsArticle[] = []
-  const max = Math.max(wa.length, asa.length, wpa.length)
+  const max = Math.max(waList.length, asaList.length, wpaList.length)
   for (let i = 0; i < max; i++) {
-    if (wa[i]) mixed.push(wa[i])
-    if (asa[i]) mixed.push(asa[i])
-    if (wpa[i]) mixed.push(wpa[i])
+    if (waList[i]) mixed.push(waList[i])
+    if (asaList[i]) mixed.push(asaList[i])
+    if (wpaList[i]) mixed.push(wpaList[i])
   }
   return mixed
 }
