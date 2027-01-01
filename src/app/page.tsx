@@ -9,7 +9,8 @@ import EventsCalendar from "@/components/EventsCalendar"
 
 export default async function HomePage() {
   const supabase = await createClient()
-  const news = await getMixedAthleticsNews()
+  const { data: clubNewsRows } = await supabase.from("club_news").select("*").eq("published", true).order("created_at", { ascending: false }).limit(6)
+  const news = await getMixedAthleticsNews(clubNewsRows || [])
   const { data: dbEvents } = await supabase.from("events").select("*").gte("event_date", new Date().toISOString().split("T")[0]).order("event_date")
   const fixtures = await getCombinedFixtures(dbEvents || [])
   const { data: events } = await supabase

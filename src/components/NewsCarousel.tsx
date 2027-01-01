@@ -28,6 +28,7 @@ export default function NewsCarousel({ articles }: { articles: NewsArticle[] }) 
   }
 
   const badgeStyle = (source: NewsArticle['source']) => {
+    if (source === 'Bellville AC') return 'bg-amber-500/25 text-amber-300 border-amber-400/50'
     if (source === 'World Athletics') return 'bg-orange-500/20 text-orange-300 border-orange-500/40'
     if (source === 'WPA') return 'bg-sky-500/20 text-sky-300 border-sky-500/40'
     return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -66,8 +67,8 @@ export default function NewsCarousel({ articles }: { articles: NewsArticle[] }) 
               <a
                 key={item.id}
                 href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={item.url.startsWith("/") ? undefined : "_blank"}
+                rel={item.url.startsWith("/") ? undefined : "noopener noreferrer"}
                 className="min-w-[290px] sm:min-w-[320px] max-w-[320px] snap-start bg-slate-900 border border-slate-800 hover:border-amber-500/60 rounded-2xl overflow-hidden flex flex-col justify-between transition group"
               >
                 <div>

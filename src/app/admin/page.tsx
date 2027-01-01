@@ -5,12 +5,13 @@ import { createClient } from '@/utils/supabase/client'
 import AdminContentManager from '@/components/AdminContentManager'
 import AdminBankSettings from '@/components/AdminBankSettings'
 import AdminKitManager from '@/components/AdminKitManager'
+import AdminNewsWriters from '@/components/AdminNewsWriters'
 import { CheckCircle, XCircle, Eye, Download, Award, ShieldCheck } from 'lucide-react'
 
 export default function AdminDashboard() {
   const router = useRouter()
   const supabase = createClient()
-  const [tab, setTab] = useState<'applications' | 'fees' | 'content' | 'kit'>('applications')
+  const [tab, setTab] = useState<'applications' | 'fees' | 'content' | 'kit' | 'writers'>('applications')
   const [memberships, setMemberships] = useState<any[]>([])
   const [fees, setFees] = useState<any[]>([])
   const [coachesList, setCoachesList] = useState<any[]>([])
@@ -95,6 +96,7 @@ export default function AdminDashboard() {
           <button onClick={() => setTab('fees')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'fees' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>R 2027 Fees</button>
           <button onClick={() => setTab('content')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'content' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>Coaches, Disciplines & Events</button>
           <button onClick={() => setTab('kit')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'kit' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>Club Kit</button>
+          <button onClick={() => setTab('writers')} className={`px-4 py-2 rounded-xl text-sm font-semibold ${tab === 'writers' ? 'bg-slate-900 text-white' : 'bg-white border'}`}>News Writers</button>
           <button onClick={exportWpaCsv} className="bg-amber-500 text-slate-950 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5"><Download className="w-4 h-4" /> Export WPA CSV</button>
         </div>
       </div>
@@ -193,6 +195,8 @@ export default function AdminDashboard() {
       {tab === 'content' && <AdminContentManager />}
 
       {tab === 'kit' && <AdminKitManager />}
+
+      {tab === 'writers' && <AdminNewsWriters />}
     </div>
   )
 }

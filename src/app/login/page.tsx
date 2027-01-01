@@ -21,7 +21,7 @@ export default function LoginPage() {
     if (data.user) {
       const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).single()
       router.refresh()
-      router.push(profile?.role === 'admin' ? '/admin' : profile?.role === 'coach' ? '/coach' : '/portal')
+      router.push(profile?.role === 'admin' ? '/admin' : profile?.role === 'coach' ? '/coach' : profile?.role === 'news_editor' ? '/news-editor' : '/portal')
     }
   }
 

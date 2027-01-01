@@ -1,7 +1,7 @@
 export interface NewsArticle {
   id: string
   title: string
-  source: 'WPA' | 'ASA' | 'World Athletics'
+  source: 'Bellville AC' | 'WPA' | 'ASA' | 'World Athletics'
   date: string
   url: string
   excerpt: string
@@ -69,7 +69,7 @@ async function fetchOfficialWaFromGoogleRss(): Promise<NewsArticle[]> {
   } catch { return [] }
 }
 
-export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
+export async function getMixedAthleticsNews(clubRows: any[] = []): Promise<NewsArticle[]> {
   const [waOfficial, waPhotos, asa, wpa] = await Promise.all([
     fetchOfficialWaFromGoogleRss(),
     fetchWpSource('https://trackalerts.com', 'World Athletics', 4, 'World Athletics', '/logos/world-athletics.jpg'),
@@ -88,7 +88,17 @@ export async function getMixedAthleticsNews(): Promise<NewsArticle[]> {
   const asaList = asa.length ? asa : [{ id: 'asa-fb', title: 'Athletics South Africa News', source: 'ASA' as const, date: 'Latest', url: 'https://athleticssa.org.za', excerpt: 'National championships and circulars.', imageUrl: '/logos/asa.jpg' }]
   const wpaList = wpa.length ? wpa : [{ id: 'wpa-fb', title: 'Western Province Athletics News', source: 'WPA' as const, date: 'Latest', url: 'https://wpa.org.za', excerpt: 'Cape Town track & field leagues.', imageUrl: '/logos/wpa.jpg' }]
 
-  const mixed: NewsArticle[] = []
+  const clubArticles: NewsArticle[] = (clubRows || []).map((c) => ({
+    id: `club-${c.id}`,
+    title: c.title,
+    source: "Bellville AC" as const,
+    date: fmtDate(c.created_at),
+    url: `/news/${c.id}`,
+    excerpt: c.summary,
+    imageUrl: c.image_url || "/gallery/slide-1.png",
+  }))
+
+  const mixed: NewsArticle[] = [...clubArticles]
   const max = Math.max(waList.length, asaList.length, wpaList.length)
   for (let i = 0; i < max; i++) {
     if (waList[i]) mixed.push(waList[i])

@@ -38,6 +38,11 @@ export default async function Navbar() {
                   My Squad
                 </Link>
               )}
+              {(role === 'news_editor' || role === 'admin') && (
+                <Link href="/news-editor" className="flex items-center gap-1 bg-slate-800 text-amber-300 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold hover:border-amber-500">
+                  Write News
+                </Link>
+              )}
               {role === 'admin' && (
                 <Link href="/admin" className="flex items-center gap-1 bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
                   <ShieldCheck className="w-4 h-4" /> Admin
