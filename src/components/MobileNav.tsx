@@ -12,7 +12,7 @@ const LINKS = [
   { href: '/contact', label: 'Contact' },
 ]
 
-export default function MobileNav() {
+export default function MobileNav({ isLoggedIn }: { isLoggedIn?: boolean }) {
   const [open, setOpen] = useState(false)
 
   return (
